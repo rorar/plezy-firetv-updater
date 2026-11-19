@@ -7,7 +7,8 @@ lane, a real-phone lane and `targetSdk` 26 → 31 in `0.6.0`; `targetSdk` 31 →
 `ACCESS_NETWORK_STATE` job permission in `0.8.0`; the touch layout — single-pane Choose-Version with
 a right-side changelog fly-in — in `0.9.0`, and the touch check-interval picker with a screen audit
 in `0.9.1`, the landscape clipping fix in `0.10.1`, and `targetSdk` 34 → 35 with edge-to-edge insets
-in `0.11.0`). Each item says what it
+in `0.11.0`; the background self-update notice loop — rung 2 — is implemented in unreleased `0.12.0`
+as of 2026-11-19). Each item says what it
 is, what it would take, what can go wrong, and **how it would be verified on the stick** — including
 the honest cases where this hardware cannot verify it (the emulator lane now covers some of those).
 Order is a suggestion, not a commitment.
@@ -38,8 +39,56 @@ pipeline pointed at its own APK, with three differences:
   certificate, so `ApkInstaller.verifySelfUpdate` compares the download's signer with the *running
   app's* signer up front, for a readable error instead of `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 
-The check is deliberately **manual** — Settings → About → **Update Plezy Updater…** — and the last
-step is always the system installer's own confirmation.
+The row **Settings → About → Update Plezy Updater…** is still the place the install is performed, and
+the last step is always the system installer's own confirmation. Since rung 2 (below) the updater
+also *announces* a newer build in the background; it never downloads or installs on its own.
+
+### Rung 2 — the background notice loop (2026-11-19, unreleased)
+
+The manual row was the whole of rung 1. Rung 2 closes the loop the user actually feels: the updater
+should tell them a newer *updater* exists, once, and take them straight to the row that installs it.
+
+- **Availability check.** `CheckJobService` runs `SelfUpdate.checkAndNotify()` right after the Plezy
+  check, on the same background thread and in its own `try`/`catch`, so a failure in either check
+  cannot affect the other. It uses the same unmetered `releases/latest` redirect as the manual row —
+  no GitHub API quota.
+- **A distinct notice.** `Notifier.selfUpdateNotification()` posts to its **own** id (`1002`) and,
+  from API 26, its **own** channel (`self_updates`, `self_notice_channel_name`), so a user can mute
+  updater notices without losing Plezy's. On API 25 it falls back to the legacy builder exactly like
+  the Plezy notice.
+- **Two switches, both required.** The notice is gated by the master *Notifications* switch **and**
+  the new *Updater update notices* switch (`Prefs.KEY_SELF_UPDATE_NOTIFICATION`, default on). Turning
+  the new switch off also cancels a notice that is already showing.
+- **Dedupe, not nagging.** The tag is remembered in `Prefs` (`self_notified_tag`) and the notice is
+  only marked "shown" when `Notifier.selfUpdateNotification()` really posted one. A flaky link, or a
+  job that runs again before the TV is touched, cannot produce a second notice for the same tag. A
+  newer tag is announced once in turn.
+- **Deep-link to the row.** Tapping the notice opens `SettingsActivity` with
+  `EXTRA_SHOW_SELF_UPDATE`; the activity cancels the notice, writes the "a newer build is available"
+  hint into the row's summary and scrolls/focuses that row. The install itself is still the user's
+  own confirmation in the stock installer.
+- **Clear after install.** `InstallResultReceiver`'s `self_update` success branch calls
+  `Prefs.clearSelfNotice()` (and cancels both notices), so the next newly published tag can be
+  announced once and no stale badge is left behind.
+- **Observable without a screen.** The diagnostics report gained `self_latest=…;self_notified=…`
+  (`-` when unset), so a script can prove the check ran and deduped from the broadcast result or
+  `quota.txt`.
+- **A deterministic test seam.** `DiagnosticsReceiver` accepts the DUMP-guarded
+  `dev.rorar.plezyupdater.action.SELF_CHECK` action; with `--es tag <tag>` it feeds a **synthetic**
+  tag through the same announce/dedupe/notification path, so "a newer updater exists" is testable
+  without publishing a release. The `self-notify` flow uses two fake tags (`v0.99.0-test`,
+  `v0.98.0-test`) and is part of `run.py all`.
+
+**Verified** (2026-11-19, unreleased build code 14 / `0.12.0`): the `self-notify` flow passes on the
+API 25 stick (legacy notification, no channel; TV lane skips the shade tap) and on the `phone34`
+emulator (API 34, touch) where the notice was tapped through the real shade to `SettingsActivity`,
+which cleared it and showed the self-update hint. On the real `phone35` (API 35) the same shade
+tap-through passed on the earlier code-13 build; the final build could not be re-verified there
+because the handset's screen kept falling back to *Dozing* with the notification shade stuck open.
+The full 9/9 `run.py all` suite passes on both the stick and `phone34` with the **final** code-14
+build — including the fixed interval footer and the new self-APK cleanup setting. The real end-to-end
+"publish a newer build and install it from the notice" path still needs a release newer than the
+running build, so it remains the next release's on-device proof.
 
 **What could go wrong (and how it is handled).**
 
@@ -52,8 +101,9 @@ step is always the system installer's own confirmation.
   `verifySelfUpdate` refuses anything not strictly newer.
 - **Chicken and egg.** The first self-updating build still arrives by `adb install -r` once; the
   `v0.3.0` release notes say so.
-- **Don't self-update mid-install.** Self-update is manual and lives on the Settings screen, away
-  from the install flow, so two concurrent `PackageInstaller` sessions are not a normal path.
+- **Don't self-update mid-install.** The install still starts from the Settings row, away from the
+  Plezy install flow, and the background path only announces — it never opens a `PackageInstaller`
+  session. So two concurrent sessions are not a normal path.
 
 **Verified on the stick** (2026-11-17). Installed a code-2 build carrying the feature via
 `adb install -r`, published `v0.3.0` (code 3), then drove the row with the D-pad: the check found
@@ -198,9 +248,13 @@ rides — into two layouts.
 **`IntervalActivity` (`0.9.1`):**
 
 - **TV / D-pad**: the two-pane `VALUE`|`UNIT` picker, unchanged.
-- **Touch**: a **six-column grid of number chips** (1–30) plus a 2×2 grid of unit chips, both tapped,
-  with the same live preview and full-width stacked **Save** / **Cancel** buttons. A 30-row single
-  column shows barely one row on a phone, so the grid is the whole point.
+- **Touch**: a **six-column grid of number chips** (1–30, `1–24` for hours) plus a 2×2 grid of unit
+  chips, both tapped, with the same live preview and full-width stacked **Save** / **Cancel**
+  buttons. A 30-row single column shows barely one row on a phone, so the grid is the whole point.
+- **Hours stop at 24** on both layouts. The value list is rebuilt when the unit changes
+  (`Prefs.maxValueForUnit`), so hours show `1–24` (touch: four clean rows of six) while
+  days/weeks/months keep `1–30`. `Prefs` clamps on read and write too, so a legacy stored
+  "30 hours" runs as 24 until saved.
 
 Only the *pickers* needed a second layout: the main and Settings screens are already plain vertical
 lists that read fine on a phone. The D-pad paths are untouched (each touch branch is additive), and
@@ -276,7 +330,7 @@ The order of the real work inside a bump is: notification channel (26) → job s
 network permission (34). Each is hand-written against the platform
 API and each keeps an API 25 fallback.
 
-**Verify.** A bump must not change behaviour on the stick: re-run the eight flows and the quota
+**Verify.** A bump must not change behaviour on the stick: re-run the nine flows and the quota
 broadcast on API 25 after every step, and additionally on a newer emulator (or the real phone) for the
 branch that actually changed. For the 26 step the API 25 side was done in full (jobs armed / cancelled
 / re-armed, the one-off `runNow` path, the legacy notification, all five flows and the de/fr/es

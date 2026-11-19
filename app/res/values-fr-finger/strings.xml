@@ -2,6 +2,7 @@
 <!-- French touch wording; see values-finger/strings.xml for why this directory exists. -->
 <resources>
     <string name="notif_available_text">Appuyez pour ouvrir</string>
+    <string name="self_notice_text">Touchez pour ouvrir la ligne de mise à jour</string>
     <string name="set_test_notification_msg">Notification de test — appuyez pour ouvrir</string>
     <string name="picker_hint">Plus récent en premier. Installé : %1$s   —   touchez une version pour l\'installer, ou l\'icône notes pour lire les notes de version.</string>
 

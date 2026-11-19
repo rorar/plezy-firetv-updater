@@ -80,21 +80,27 @@ are the bulk of it; the code and vectors are small). It polls the upstream GitHu
 user-set interval (default twice a day) and after boot, posts a notification when something newer
 exists, and installs it with one confirmation on the stock Fire OS installer screen. It detects what
 it is running on — Fire TV, another Android TV, or a touch device — and picks its wording to match
-("press OK" vs "tap"). It is minSdk 25 / **targetSdk 34**, so the periodic check is a `JobScheduler`
+("press OK" vs "tap"). It is minSdk 25 / **targetSdk 35**, so the periodic check is a `JobScheduler`
 job and the notification uses a platform channel on Android 8+ while the API 25 stick keeps the
-legacy path — one code path, no AndroidX. Settings are grouped into User / Advanced / Developer
-sections:
+legacy path — one code path, no AndroidX. Settings are grouped into User / Advanced / Developer /
+Diagnostics / About sections:
 
 - **Toast notifications** and **Notifications** — each output can be turned off independently. From
   Android 13 the *Notifications* switch also requests the `POST_NOTIFICATIONS` runtime permission and
   warns (with a shortcut into the system settings) when Android is blocking the notification.
+- **Updater update notices** — a separate switch for notices about newer versions of the updater
+  itself, so those can be silenced without losing Plezy's update notices. The master *Notifications*
+  switch still wins.
 - **Prompt to open Plezy** — on by default: after a successful install, offer to start Plezy.
 - **Check automatically** — enables the periodic background check (a `JobScheduler` job) + boot re-arm.
-- **Edit check interval…** — every *n* hours / days / weeks / months (1–30), default 12 hours. On a
-  **TV** it is a two-pane D-pad picker; on a **touch device** a tapped number grid plus unit chips.
+- **Edit check interval…** — every *n* hours / days / weeks / months (1–30; hours stop at 24),
+  default 12 hours. On a **TV** it is a two-pane D-pad picker; on a **touch device** a tapped number
+  grid plus unit chips.
 - **Language** — **System default** (follows the Fire TV) or English / Deutsch / Français /
   Español, each with a bundled flag. The choice is stored and applied on the next screen.
 - **Delete APK after installing** — on by default, frees the downloaded APK once installed.
+- **Delete updater APK after installing** — on by default: after the updater replaces itself, remove
+  its own downloaded APK too. Turn it off to keep a verified copy for reinstalling that build.
 - **Uninstall Plezy…** — removes Plezy through the stock uninstaller, after a confirm.
 - **Allow older versions** — developer option: pick any release, not just newer ones. A downgrade
   uninstalls Plezy and reinstalls the older build (Android 7.1 cannot downgrade directly), so it
@@ -105,8 +111,8 @@ sections:
   newer build of the updater itself, in place. The download is verified against the running app's
   signer before anything is installed. The **first** self-updating build still arrives by
   `adb install -r` once.
-- **About Plezy Updater…** (Diagnostics) — the installed version, the third-party licence and a
-  thanks note.
+- **About Plezy Updater…** (About) — the installed version, the third-party licence and a thanks
+  note.
 
 **Choose version…** opens the release picker: on a **TV** it is two panes (versions left, release
 notes right), and on a **touch device** it is a single pane where each row installs on tap and a
@@ -175,8 +181,8 @@ drives the app to each screen, captures it, and checks the capture against the s
 
 ## Flow tests
 
-The eight flows — **install**, **picker-notes**, **interval**, **downgrade**, **upgrade**,
-**uninstall**, **clean-install**, **landscape** — are written down as code in
+The nine flows — **install**, **picker-notes**, **interval**, **downgrade**, **upgrade**,
+**uninstall**, **clean-install**, **landscape**, **self-notify** — are written down as code in
 [`test/`](test/README.md). They drive the real stick over ADB exactly as a person with the remote
 would (find the labelled button, tap it),
 so they double as a record of what to click:

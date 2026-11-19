@@ -60,6 +60,8 @@
     <string name="set_notification_desc">Entry in the notification area.</string>
     <string name="set_notification_blocked">Blocked by Android. Allow notifications so update notices appear.</string>
     <string name="set_notification_settings">Open notification settings</string>
+    <string name="set_self_notice_label">Updater update notices</string>
+    <string name="set_self_notice_desc">Notification when a newer Plezy Updater is published.</string>
     <string name="set_open_prompt_label">Prompt to open Plezy</string>
     <string name="set_open_prompt_desc">After an install, offer to start Plezy.</string>
     <string name="set_auto_label">Check automatically</string>
@@ -69,6 +71,8 @@
     <string name="set_interval_runs">Runs %1$s and after the TV boots. An update needs one confirmation on the system installer screen.</string>
     <string name="set_delete_label">Delete APK after installing</string>
     <string name="set_delete_desc">Remove the downloaded file once Plezy is installed, to save space.</string>
+    <string name="set_self_delete_apk_label">Delete updater APK after installing</string>
+    <string name="set_self_delete_apk_desc">Remove the updater\'s own downloaded file once it has installed, to save space. Turn off to keep a copy for reinstalling.</string>
     <string name="set_allow_older_label">Allow older versions</string>
     <string name="set_allow_older_desc">Developer option: pick any release, not only newer ones.</string>
     <string name="set_uninstall_label">Uninstall Plezy…</string>
@@ -110,6 +114,8 @@
     <string name="self_checking">Checking…</string>
     <string name="self_up_to_date">Up to date — %1$s (build %2$d).</string>
     <string name="self_failed">Update failed: %1$s</string>
+    <string name="self_notice_hint">A newer build is available — confirm below to install.</string>
+    <string name="self_notice_on">Updater update notices on</string>
     <string name="toast_self_installed">Plezy Updater %1$s installed</string>
     <string name="toast_self_failed">Updater install failed: %1$s</string>
     <string name="err_self_wrong_package">Downloaded file is not Plezy Updater (%1$s)</string>
@@ -208,6 +214,9 @@
     <string name="notif_channel_name">Update notifications</string>
     <string name="notif_available_title">Plezy %1$s available</string>
     <string name="notif_available_text">Press OK to open</string>
+    <string name="self_notice_channel_name">Updater update notices</string>
+    <string name="self_notice_title">Plezy Updater %1$s available</string>
+    <string name="self_notice_text">Press OK to open the update row</string>
 
     <!-- network / release feed errors -->
     <string name="err_repo_no_asset">Release %1$s has no %2$s</string>

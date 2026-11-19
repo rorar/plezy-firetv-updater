@@ -51,9 +51,17 @@ public class InstallResultReceiver extends BroadcastReceiver {
         // Plezy install (no Plezy re-check, no "Open Plezy?" prompt). The running process may be
         // killed by the swap, so the toast is best-effort.
         if (i.getBooleanExtra(EXTRA_SELF_UPDATE, false)) {
-            SelfUpdate.cleanup(c);
             if (status == PackageInstaller.STATUS_SUCCESS) {
+                // Remove our own downloaded build only when asked; a kept APK is a verified copy of
+                // the release we just installed, useful if the user wants to reinstall it offline.
+                if (Prefs.deleteSelfApkAfterInstall(c)) {
+                    SelfUpdate.cleanup(c);
+                }
                 Notifier.cancelNotification(c);
+                Notifier.cancelSelfNotification(c);
+                // The build we announced is now installed: forget the notice so the next newly
+                // published tag can be announced once, and leave no stale badge behind.
+                Prefs.clearSelfNotice(c);
                 Notifier.toast(c, ctx.getString(R.string.toast_self_installed,
                         SelfUpdate.installedVersionName(c)));
             } else {

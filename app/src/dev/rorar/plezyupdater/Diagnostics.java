@@ -68,17 +68,36 @@ public final class Diagnostics {
     /**
      * The full machine report: the quota result plus the things a script cannot see from the
      * outside — the device classification, whether Android is allowing notifications, the platform
-     * version and (on API 35+) the insets the UI actually applied:
-     * {@code device=…;tv=…;touch=…;notif=allowed|blocked;sdk=…;insets=l,t,r,b}. Below 35 there is no
-     * {@code insets} field at all: the platform still reserves the bars and {@link Ui#applyInsets}
-     * is a no-op. The Settings row and {@link DiagnosticsReceiver} both build their report here, so
-     * the broadcast result and the {@code quota.txt} file stay identical.
+     * version and (on API 35+) the insets the UI actually applied. It also carries the updater's
+     * own notice state — {@code self_latest=…;self_notified=…} — so a script can prove the background
+     * self-update check ran and deduped without reading a notification shade:
+     * {@code device=…;tv=…;touch=…;notif=allowed|blocked;sdk=…;self_latest=…;self_notified=…;
+     * insets=l,t,r,b}. A missing value is {@code -}. Below 35 there is no {@code insets} field at
+     * all: the platform still reserves the bars and {@link Ui#applyInsets} is a no-op. The Settings
+     * row and {@link DiagnosticsReceiver} both build their report here, so the broadcast result and
+     * the {@code quota.txt} file stay identical.
      */
     public static String report(Context c, QuotaResult r) {
         String insets = Ui.insetsReport();
         return r.report + ";" + Device.report(c) + ";notif=" + Notifier.state(c)
                 + ";sdk=" + Build.VERSION.SDK_INT
+                + ";self_latest=" + token(Prefs.selfLatestTag(c))
+                + ";self_notified=" + token(Prefs.selfNotifiedTag(c))
                 + (insets == null ? "" : ";insets=" + insets);
+    }
+
+    /** A quote-free, space-free report value; a missing one is a single dash. */
+    private static String token(String value) {
+        if (value == null || value.isEmpty()) {
+            return "-";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < value.length() && sb.length() < 80; i++) {
+            char ch = value.charAt(i);
+            sb.append(Character.isLetterOrDigit(ch) || ch == '.' || ch == '-' || ch == '_'
+                    ? ch : '_');
+        }
+        return sb.length() == 0 ? "-" : sb.toString();
     }
 
     /**

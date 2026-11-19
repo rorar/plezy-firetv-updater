@@ -10,12 +10,22 @@ public final class Prefs {
 
     public static final String KEY_TOAST = "toast_enabled";
     public static final String KEY_NOTIFICATION = "notification_enabled";
+    /** Only the updater's *own* update notices; the master Notifications switch still gates all. */
+    public static final String KEY_SELF_UPDATE_NOTIFICATION = "self_update_notification_enabled";
     public static final String KEY_AUTO_CHECK = "auto_check_enabled";
     public static final String KEY_ALLOW_OLDER = "allow_older_versions";
     public static final String KEY_DELETE_APK = "delete_apk_after_install";
+    /** The updater's own downloaded APK; on by default, matching the current behaviour. */
+    public static final String KEY_DELETE_SELF_APK = "delete_self_apk_after_install";
     public static final String KEY_OPEN_PROMPT = "open_prompt_enabled";
     private static final String KEY_LANGUAGE = "app_language";
     private static final String KEY_LAST_CHECK = "last_check_ms";
+    // Self-update notice state. One notice per newly published tag, never a repeated nag; cleared
+    // once that build is actually installed. The latest tag is kept for the diagnostics report so a
+    // script can see that the background check ran without reading a notification shade.
+    private static final String KEY_SELF_LATEST_TAG = "self_latest_tag";
+    private static final String KEY_SELF_NOTIFIED_TAG = "self_notified_tag";
+    private static final String KEY_SELF_NOTIFIED_MS = "self_notified_ms";
     private static final String KEY_PENDING_DOWNGRADE = "pending_downgrade_tag";
     private static final String KEY_INTERVAL_VALUE = "interval_value";
     private static final String KEY_INTERVAL_UNIT = "interval_unit";
@@ -46,6 +56,15 @@ public final class Prefs {
 
     public static final String[] UNITS = {UNIT_HOURS, UNIT_DAYS, UNIT_WEEKS, UNIT_MONTHS};
 
+    /** The largest value the interval picker offers for a unit. Hours stop at a day. */
+    public static final int MAX_HOURS = 24;
+    public static final int MAX_VALUE = 30;
+
+    /** 24 for hours (a day is the next unit), 30 for the rest. */
+    public static int maxValueForUnit(String unit) {
+        return UNIT_HOURS.equals(unit) ? MAX_HOURS : MAX_VALUE;
+    }
+
     /** The original fixed cadence, kept as the default. */
     public static final int DEFAULT_INTERVAL_VALUE = 12;
     public static final String DEFAULT_INTERVAL_UNIT = UNIT_HOURS;
@@ -69,6 +88,11 @@ public final class Prefs {
 
     public static boolean notificationEnabled(Context c) {
         return sp(c).getBoolean(KEY_NOTIFICATION, true);
+    }
+
+    /** On by default: a newer updater is worth telling the user about once. */
+    public static boolean selfUpdateNotificationEnabled(Context c) {
+        return sp(c).getBoolean(KEY_SELF_UPDATE_NOTIFICATION, true);
     }
 
     /**
@@ -104,6 +128,11 @@ public final class Prefs {
         return sp(c).getBoolean(KEY_DELETE_APK, true);
     }
 
+    /** Delete this updater's own downloaded APK after a successful self-install. On by default. */
+    public static boolean deleteSelfApkAfterInstall(Context c) {
+        return sp(c).getBoolean(KEY_DELETE_SELF_APK, true);
+    }
+
     /**
      * Offer to open Plezy once an install has finished. On by default: after sideloading an
      * update the natural next step is to start the app, and the prompt is the one-tap way there.
@@ -135,6 +164,45 @@ public final class Prefs {
 
     public static void setLastCheckMs(Context c, long value) {
         sp(c).edit().putLong(KEY_LAST_CHECK, value).apply();
+    }
+
+    // ---- self-update notice state -------------------------------------------
+
+    /**
+     * Newest updater tag seen as newer than the installed build (or injected by the test seam), or
+     * null. An up-to-date check leaves this alone, so it is stable while the QA scripts read it.
+     */
+    public static String selfLatestTag(Context c) {
+        return sp(c).getString(KEY_SELF_LATEST_TAG, null);
+    }
+
+    public static void setSelfLatestTag(Context c, String tag) {
+        sp(c).edit().putString(KEY_SELF_LATEST_TAG, tag).apply();
+    }
+
+    /** The tag we already told the user about, or null. One notice per tag, no repeats. */
+    public static String selfNotifiedTag(Context c) {
+        return sp(c).getString(KEY_SELF_NOTIFIED_TAG, null);
+    }
+
+    public static long selfNotifiedMs(Context c) {
+        return sp(c).getLong(KEY_SELF_NOTIFIED_MS, 0L);
+    }
+
+    public static void setSelfNotified(Context c, String tag, long ms) {
+        sp(c).edit()
+                .putString(KEY_SELF_NOTIFIED_TAG, tag)
+                .putLong(KEY_SELF_NOTIFIED_MS, ms)
+                .apply();
+    }
+
+    /** Forget the notice once its build is installed, so the next new tag can be announced. */
+    public static void clearSelfNotice(Context c) {
+        sp(c).edit()
+                .remove(KEY_SELF_LATEST_TAG)
+                .remove(KEY_SELF_NOTIFIED_TAG)
+                .remove(KEY_SELF_NOTIFIED_MS)
+                .apply();
     }
 
     // ---- last known latest release ------------------------------------------
@@ -225,7 +293,9 @@ public final class Prefs {
     // ---- check interval -----------------------------------------------------
 
     public static int intervalValue(Context c) {
-        return sp(c).getInt(KEY_INTERVAL_VALUE, DEFAULT_INTERVAL_VALUE);
+        int value = sp(c).getInt(KEY_INTERVAL_VALUE, DEFAULT_INTERVAL_VALUE);
+        // Hours are capped at a day; a legacy "30 hours" reads (and runs) as 24 until the user saves.
+        return Math.max(1, Math.min(value, maxValueForUnit(intervalUnit(c))));
     }
 
     public static String intervalUnit(Context c) {
@@ -250,6 +320,7 @@ public final class Prefs {
         if (safeUnit == null) {
             safeUnit = DEFAULT_INTERVAL_UNIT;
         }
+        safeValue = Math.min(safeValue, maxValueForUnit(safeUnit));
         sp(c).edit()
                 .putInt(KEY_INTERVAL_VALUE, safeValue)
                 .putString(KEY_INTERVAL_UNIT, safeUnit)

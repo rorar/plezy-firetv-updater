@@ -3,6 +3,7 @@ package dev.rorar.plezyupdater;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.util.Log;
 
 import java.io.File;
 
@@ -94,6 +95,57 @@ public final class SelfUpdate {
             return null;
         }
         return new Available(tag, assetUrlForTag(tag));
+    }
+
+    /**
+     * Background variant for the periodic check: announce a newer updater once, without
+     * downloading or installing anything. Silent on failure and when up to date.
+     *
+     * <p>Dedupe is by tag, persisted in {@link Prefs}, so a flaky connection (or a job that runs
+     * again before the TV is touched) cannot produce a second nag. The state is only written when
+     * a notice was really posted, so turning the switch off leaves nothing to "catch up" on later.
+     * An up-to-date result leaves {@code self_latest} untouched: a routine check must not wipe the
+     * tag a script injected through {@link #announceForTest}, and "up to date" already has its own
+     * evidence in the quota/checked_ms report. Blocking network call — run it off the main thread.
+     */
+    public static void checkAndNotify(Context c) {
+        try {
+            Available available = check(c);
+            if (available != null) {
+                Prefs.setSelfLatestTag(c, available.tag);
+                announce(c, available.tag);
+            }
+        } catch (Throwable t) {
+            // A background availability check is best-effort: never break the Plezy check beside it.
+            Log.w("PlezyUpdater", "updater availability check failed", t);
+        }
+    }
+
+    /**
+     * Test seam: feed the same announce/dedupe/notification path a supplied tag, so a script can
+     * prove the notice works without publishing a newer release. Called only from the DUMP-guarded
+     * {@link DiagnosticsReceiver}. Blocking off the main thread, like the real check.
+     */
+    public static void announceForTest(Context c, String tag) {
+        Prefs.setSelfLatestTag(c, tag);
+        announce(c, tag);
+    }
+
+    private static void announce(Context c, String tag) {
+        if (tag == null) {
+            return;
+        }
+        if (tag.equals(Prefs.selfNotifiedTag(c))) {
+            Log.i("PlezyUpdater", "updater notice already shown for " + tag);
+            return;
+        }
+        Context ctx = LocaleHelper.wrap(c);
+        boolean posted = Notifier.selfUpdateNotification(c,
+                ctx.getString(R.string.self_notice_title, tag),
+                ctx.getString(R.string.self_notice_text));
+        if (posted) {
+            Prefs.setSelfNotified(c, tag, System.currentTimeMillis());
+        }
     }
 
     /**

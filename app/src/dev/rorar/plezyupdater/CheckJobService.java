@@ -33,6 +33,14 @@ public class CheckJobService extends JobService {
                     UpdateChecker.checkAndNotify(CheckJobService.this);
                 } catch (Throwable t) {
                     Log.e(TAG, "background check failed", t);
+                }
+                try {
+                    // The updater's own releases live in the same repo, and this check uses the
+                    // unmetered releases/latest redirect — no extra GitHub API quota. SelfUpdate
+                    // swallows its own errors so a failure here cannot affect the Plezy check.
+                    SelfUpdate.checkAndNotify(CheckJobService.this);
+                } catch (Throwable t) {
+                    Log.e(TAG, "updater availability check failed", t);
                 } finally {
                     jobFinished(params, false);
                 }

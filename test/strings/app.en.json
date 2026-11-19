@@ -62,6 +62,12 @@
     "downgrade_button": "Uninstall & install"
   },
 
+  "self": {
+    "_comment": "The updater's own update row and the hint the self-update notice's deep-link writes into its summary. Matching the hint proves the EXTRA_SHOW_SELF_UPDATE intent was honoured, not just any Settings launch.",
+    "row_label": "Update Plezy Updater…",
+    "notice_hint": "A newer build is available — confirm below to install."
+  },
+
   "open_prompt": {
     "_comment": "The 'Open Plezy?' offer shown after every successful install (A1).",
     "title": "Open Plezy?",

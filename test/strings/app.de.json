@@ -60,6 +60,11 @@
     "downgrade_button": "Deinstallieren & installieren"
   },
 
+  "self": {
+    "row_label": "Plezy Updater aktualisieren…",
+    "notice_hint": "Eine neuere Version ist verfügbar — unten bestätigen, um zu installieren."
+  },
+
   "open_prompt": {
     "_comment": "The 'Open Plezy?' offer shown after every successful install (A1).",
     "title": "Plezy öffnen?",

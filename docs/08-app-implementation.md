@@ -1,12 +1,13 @@
 # 08 — The updater app, as built
 
-`app/` is the working updater: `dev.rorar.plezyupdater` **0.11.0** (`versionCode 13`),
+`app/` is the working updater: `dev.rorar.plezyupdater` **0.12.0** (`versionCode 14`),
 minSdk **25** / targetSdk **35**, plain Java, programmatic UI, **no Gradle and no AndroidX**. It is
 verified end-to-end on the API 25 stick (AFTMM, Fire OS 6.7.1.1 / API 25) and, on 2026-11-18/19, on the
 emulator lane (Android TV API 25/30, phone API 34) **and on a real arm64 phone** (LineageOS 22.1 =
-Android 15 = API 35). All eight flows pass 8/8 on `phone35` with `0.11.0`, including the API 35
-edge-to-edge insets proof; `phone34` passes the suite apart from one transient clean-install wait
-whose isolated rerun passed. The UI is TV-first but both
+Android 15 = API 35). All nine flows pass 9/9 on the final `0.12.0` build on both the stick and the
+`phone34` emulator; `phone35` passed 9/9 with `0.11.0` (including the API 35 edge-to-edge insets
+proof) and could not be re-run for the final build because its screen kept falling back to *Dozing*
+with the notification shade stuck open. The UI is TV-first but both
 pickers now have a **touch layout** too (`0.9.0` for Choose-Version, `0.9.1` for the check interval,
 [roadmap item 3](11-roadmap.md#3-android-tv--phone-compatibility)),
 and the API 33 `POST_NOTIFICATIONS` request path is verified by hand on both API 33+ devices.
@@ -375,16 +376,49 @@ same download/verify/install pipeline at the updater's own GitHub release
   the platform raise `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 - **The result is worded for the updater.** `ApkInstaller.install(..., selfUpdate=true)` puts an
   extra on the session's result intent; `InstallResultReceiver`'s `self_update` branch then skips the
-  Plezy re-check and the "Open Plezy?" prompt, cleans up the cached APK, and toasts
+  Plezy re-check and the "Open Plezy?" prompt, clears the notice state, and toasts
   `Plezy Updater <version> installed`. The swap can kill the process, so that toast is best-effort.
-- **Manual, and last.** The entry point is **Settings → About → "Update Plezy Updater…"**; the last
-  step is the stock installer's own confirmation. It is deliberately not automatic — replacing the
-  running app is not something to do behind the user's back — and the row releases its busy state in
-  `onResume` if the user cancels at the installer.
+- **The install is still the user's own.** The entry point is **Settings → About → "Update Plezy
+  Updater…"**; the last step is the stock installer's own confirmation. The row releases its busy
+  state in `onResume` if the user cancels at the installer. Nothing installs behind the user's back.
+- **The downloaded APK is deleted only on success, and only when asked.** The self-update branch of
+  `InstallResultReceiver` used to call `SelfUpdate.cleanup(c)` unconditionally; it now does so only
+  for `STATUS_SUCCESS` and only when **Settings → About → Delete updater APK after installing** is
+  on (`Prefs.KEY_DELETE_SELF_APK`, default **on** to match the old behaviour). Turning it off keeps
+  the verified APK in the cache as an offline copy for reinstalling the same build. The APK is left
+  in place until the result is known on purpose, so the installer session's own copy never races a
+  delete; a failed or cancelled install therefore never loses the download.
+
+### The background notice (rung 2, unreleased)
+
+The manual row is how an update is *installed*; rung 2 adds how the user *hears about it*. The two
+are separate on purpose: the background path only announces, never downloads.
+
+- **Check.** `CheckJobService` calls `SelfUpdate.checkAndNotify()` after the Plezy check, on the same
+  background thread and in its own `try`/`catch`, so either check can fail without affecting the
+  other. It reuses `SelfUpdate.check()` (the unmetered `releases/latest` redirect, no API quota).
+- **Notice.** `Notifier.selfUpdateNotification()` posts to id `1002` and, from API 26, channel
+  `self_updates`; on API 25 it uses the legacy builder like the Plezy notice. The channel and the
+  switch are separate from Plezy's so the user can mute one kind without the other.
+- **Gating and dedupe.** Both the master `Prefs.KEY_NOTIFICATION` and the new
+  `Prefs.KEY_SELF_UPDATE_NOTIFICATION` must be on. The announced tag is stored in
+  `Prefs.KEY_SELF_NOTIFIED_TAG` and only written when the notice was really posted, so a repeat check
+  for the same tag is silent and a newer tag is announced once in turn. Turning the switch off
+  cancels a showing notice.
+- **Deep-link.** The notice's `PendingIntent` opens `SettingsActivity` with
+  `EXTRA_SHOW_SELF_UPDATE=true`; the activity cancels the notice, sets the row's summary to
+  `self_notice_hint` and scrolls/focuses the **Update Plezy Updater…** row. The API 31+ `IMMUTABLE`
+  flag is set only from `S`, so the API 25 flags stay `0`.
+- **Clear after install.** On a successful self-install, `InstallResultReceiver` calls
+  `Prefs.clearSelfNotice()` and cancels both notifications, so the next new tag can be announced.
+- **Observable.** The diagnostics report carries `self_latest=` and `self_notified=` (`-` when
+  unset), and the DUMP-guarded `SELF_CHECK` action on `DiagnosticsReceiver` can inject a synthetic
+  tag. That is the seam the `self-notify` flow uses; see [test/README](../test/README.md).
 
 The **first** self-updating build still has to arrive by `adb install -r` once; the `v0.3.0` release
 notes say so. See the [roadmap](11-roadmap.md#1-self-update-of-the-updater) for the on-device proof
-(`versionCode` 2 → 3, `firstInstallTime` unchanged, `lastUpdateTime` moved).
+(`versionCode` 2 → 3, `firstInstallTime` unchanged, `lastUpdateTime` moved) and the rung-2 notice
+verification.
 
 ## The "Open Plezy?" prompt (A1)
 
@@ -500,7 +534,8 @@ rows are action rows, not switches.
 | Row | Section | Key | Default | Effect |
 |---|---|---|---|---|
 | Toast notifications | User | `toast_enabled` | on | Bottom-of-screen toasts |
-| Notifications | User | `notification_enabled` | on | Fire TV notification-centre entry |
+| Notifications | User | `notification_enabled` | on | Fire TV notification-centre entry; the master switch for all notices |
+| Updater update notices | User | `self_update_notification_enabled` | on | Separate periodic notices about newer *updater* builds (rung 2); the master **Notifications** switch still wins |
 | Open notification settings | User | — | — | Shown only while Android blocks the notification (API 33+ `POST_NOTIFICATIONS` missing, or the app's notifications turned off in the system settings); opens the platform's per-app notification settings |
 | Prompt to open Plezy | User | `open_prompt_enabled` | **on** | Offers to start Plezy after a successful install (A1) |
 | Language | User | `app_language` | System default | Opens the language picker (below) |
@@ -510,6 +545,8 @@ rows are action rows, not switches.
 | Uninstall Plezy… | Advanced | — | — | Stock uninstaller, after a confirm (below) |
 | Allow older versions | Developer | `allow_older_versions` | off | Shows **Choose version…** and sets the hidden downgrade flag |
 | Check GitHub quota… | Diagnostics | `quota_*` | Not checked yet | Live `/rate_limit` check, also remotely triggerable (A3) |
+| Update Plezy Updater… | About | — | — | Checks this repo's own releases and installs a newer updater build (manual, rung 2) |
+| Delete updater APK after installing | About | `delete_self_apk_after_install` | **on** | Removes the updater's own downloaded APK after a *successful* self-install; off keeps a verified copy for reinstalling |
 | About Plezy Updater… | About | — | — | About screen; the version line sits inline below it (A7) |
 
 Every message goes through `Notifier`, so a switched-off channel stays silent everywhere,
@@ -543,15 +580,20 @@ The cadence is no longer fixed. The Settings row is labelled **Edit check interv
 rows; the picker's own title stays **Check interval**. `IntervalActivity` branches once on
 `Device.isTouch(this)` (`0.9.1`, [Finding 8](#finding-8--the-touch-interval-screen-swallowed-the-first-tap)):
 
-- **TV** — a two-pane picker: numbers `1…30` on the left, units **Hours / Days / Weeks / Months** on
-  the right, with a live "Every 3 days" preview at the top. Up/down changes the highlighted value,
-  left/right switches column, OK advances to **Save**; the remote's Back key cancels (there is
-  deliberately no Back button).
-- **Touch** — a **six-column grid of number chips** (1–30) plus a 2×2 grid of unit chips, both
-  tapped, the same live preview, and full-width stacked **Save** / **Cancel** buttons. The grid
-  replaces a single-column list because a 30-row column shows barely one row on a phone; the buttons
-  stack because a two-column row clips a long label on a narrow screen. The whole column is wrapped
-  in one `ScrollView` so a short landscape screen can still reach the grid and Save/Cancel
+- **TV** — a two-pane picker: numbers `1…30` on the left (only `1…24` while the unit is **Hours**),
+  units **Hours / Days / Weeks / Months** on the right, with a live "Every 3 days" preview at the
+  top. Up/down changes the highlighted value, left/right switches column, OK advances to **Save**.
+  **Save** and a real **Cancel** button share a fixed bottom action bar, so the buttons never move
+  when rebuilding the value list for a unit change (the old layout had only a "Press Back to cancel."
+  hint); the remote's Back key still cancels as well.
+- **Touch** — a **six-column grid of number chips** (1–30, `1–24` for hours) plus a 2×2 grid of unit
+  chips, both tapped, and the same live preview. The grid replaces a single-column list because a
+  30-row column shows barely one row on a phone; the buttons stack because a two-column row clips a
+  long label on a narrow screen. **Save / Cancel are pinned in a fixed footer overlaid on a
+  full-screen `ScrollView`** — the grid scrolls *behind* them with matching bottom padding, so
+  switching hours (four rows) to days (five rows) no longer shifts the buttons down the screen. The
+  overlay (rather than a weight-1 scroll view beside the footer) also keeps the chips reachable on a
+  short landscape screen, where header + footer otherwise collapse the scroll area to zero
   ([Finding 9](#finding-9--short-landscape-screens-clipped-two-touch-pickers)).
 
 Saving writes `interval_value`/`interval_unit`, re-arms the job
@@ -575,6 +617,14 @@ requirement is also why a `ListView` selector alone was not enough: the unfocuse
 focus state to key off.)
 
 A month has no fixed length, so the schedule treats one as **30 days** and the picker says so.
+
+**Hours stop at 24.** A check every 25–30 hours is just "1 day" with a worse label, so the value
+list is rebuilt for the current unit: `1–24` for hours, `1–30` for days/weeks/months
+(`Prefs.maxValueForUnit`). Rebuilding — rather than grey-out — keeps the touch grid a clean four
+rows of six for hours (days stay five rows). `Prefs.intervalValue` clamps on read and
+`setInterval` clamps on write, so a legacy stored "30 hours" runs as 24 until the user saves, and no
+caller can schedule more than a day in hours. The harness's `interval` flow asserts the cap on both
+layouts (no `25` chip on touch, the D-pad stopping on **Every 24 hours** on TV).
 
 The backlog asked for a prebuilt picker library. That is not possible here: the build is
 `aapt2` + `javac` + `d8` with **no resource merging**, so an AAR carrying layouts and themes
@@ -1013,7 +1063,7 @@ no longer be replaced by a new build.
 
 ## Flow tests (`test/`)
 
-The eight flows below are also written down as runnable code in [`test/`](../test/README.md). The
+The nine flows below are also written down as runnable code in [`test/`](../test/README.md). The
 harness drives the real stick over ADB the way a person with the remote does — it reads the screen
 with `uiautomator dump`, finds the labelled button, and taps its centre — so the tests double as a
 record of *what to click* for each flow:
@@ -1028,10 +1078,11 @@ record of *what to click* for each flow:
 | `uninstall` | **Settings → Advanced → Uninstall Plezy…** plus the stock uninstaller |
 | `clean-install` | install from the main screen when Plezy is not installed |
 | `landscape` | rotate a touch device and check every touch screen for clipping (non-destructive; TV skips) |
+| `self-notify` | a newer *updater* is announced once, deduped, and deep-links to its Settings row (non-destructive) |
 
 ```bash
 python3 test/run.py install                    # forward path (non-destructive)
-python3 test/run.py all --yes                   # the whole sequence (eight flows)
+python3 test/run.py all --yes                   # the whole sequence (nine flows)
 python3 test/run.py install --app-lang de       # against a German build
 python3 test/run.py landscape --profile phone35 # touch layouts in landscape
 ```
@@ -1082,9 +1133,13 @@ It is the flow that would have caught [Finding 7](#finding-7--the-touch-notes-ov
 The **`interval` flow (`0.9.1`)** covers the check-interval picker on both layouts and is likewise
 **non-destructive** — it changes the interval, proves it took, then restores the default `12 hours`.
 On touch it taps a number and a unit chip, asserts the live preview and the Settings summary follow,
-saves, then reopens and restores `12 hours`. On the D-pad branch it drives both columns
-(UP clamps at the first entry, DOWN steps, RIGHT jumps to the unit column), asserts the preview moves
-in both, and cancels with Back so nothing is persisted. It is the flow that caught
+saves, then reopens and restores `12 hours` — and asserts the hours grid stops at `24` (no `25`
+chip) while days still offer `25–30`. It also records the Save/Cancel bounds and re-checks them
+after switching units, proving the fixed footer does not shift when the value list is rebuilt
+(`0.12.0`). On the D-pad branch it drives both columns (UP clamps at the first entry, DOWN steps,
+RIGHT jumps to the unit column), asserts the preview moves in both, holds DOWN past the end of the
+hours list to prove it stops on **Every 24 hours**, makes the same fixed-button assertion, and
+cancels with Back so nothing is persisted. It is the flow that caught
 [Finding 8](#finding-8--the-touch-interval-screen-swallowed-the-first-tap).
 
 The **`landscape` flow (`0.10.1`)** covers the case portrait runs cannot see

@@ -97,6 +97,13 @@ every 12 hours just to say that something is available.
   `dumpsys notification --noredact` shows `NotificationChannel{mId='updates' …}` and the notification
   posted on it — see
   [08](08-app-implementation.md#emulator-lane-2026-11-18-updater-060--versioncode-6).
+- **Two notices, two channels.** There is a second, independent notice for the updater's *own*
+  release: id `1002`, channel `self_updates` (`self_notice_channel_name`) from API 26, the legacy
+  builder on API 25. Keeping it off the `"updates"` channel is what lets a user mute updater notices
+  without also losing Plezy's. Its content intent opens `SettingsActivity` with
+  `EXTRA_SHOW_SELF_UPDATE` (the **Update Plezy Updater…** row), not the Main View. The background
+  path only announces; it never downloads. See
+  [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).
 - **`POST_NOTIFICATIONS` is a runtime permission from API 33.** Since `0.7.0` (`targetSdk` 33) the
   app requests it — once automatically on the first `MainActivity` resume while the *Notifications*
   switch is on, and again from that switch on toggle-on — and warns in Settings when Android is still

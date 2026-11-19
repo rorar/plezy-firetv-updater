@@ -2,6 +2,7 @@
 <!-- Spanish touch wording; see values-finger/strings.xml for why this directory exists. -->
 <resources>
     <string name="notif_available_text">Pulsa para abrir</string>
+    <string name="self_notice_text">Toca para abrir la fila de actualización</string>
     <string name="set_test_notification_msg">Notificación de prueba — pulsa para abrir</string>
     <string name="picker_hint">Más reciente primero. Instalado: %1$s   —   toca una versión para instalarla, o el icono de notas para leer las notas de la versión.</string>
 

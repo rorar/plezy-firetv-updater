@@ -2,6 +2,7 @@
 <!-- German touch wording; see values-finger/strings.xml for why this directory exists. -->
 <resources>
     <string name="notif_available_text">Zum Öffnen tippen</string>
+    <string name="self_notice_text">Zum Öffnen der Update-Zeile tippen</string>
     <string name="set_test_notification_msg">Test-Benachrichtigung — zum Öffnen tippen</string>
     <string name="picker_hint">Neueste zuerst. Installiert: %1$s   —   Version antippen zum Installieren, Notizen-Symbol für die Versionshinweise.</string>
 

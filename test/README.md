@@ -1,6 +1,6 @@
 # `test/` — on-device flow tests
 
-The eight verification flows, written down as code. Each flow does exactly what a person with the
+The nine verification flows, written down as code. Each flow does exactly what a person with the
 remote does — find the labelled button on screen, tap its centre, wait for the next window — so
 they are both a test and a record of *what to click*.
 
@@ -14,6 +14,7 @@ they are both a test and a record of *what to click*.
 | `uninstall` | **Settings → Advanced → Uninstall Plezy…** plus the stock uninstaller |
 | `clean-install` | install from the main screen when Plezy is not installed |
 | `landscape` | rotate a touch device to landscape and check every touch screen for clipping; TV profiles skip it |
+| `self-notify` | a newer *updater* is announced once, deduped per tag, and deep-links to its Settings row; no install |
 
 `all` runs them in that order: it starts from "latest installed" and ends back on "latest
 installed". Every run also fires the diagnostics broadcast first (see
@@ -24,24 +25,47 @@ installed". Every run also fires the diagnostics broadcast first (see
 tapping a version label, so it installs nothing — on touch it also proves both ways out of the
 overlay work, the `✕` button and the remote/gesture **Back**. `interval` opens the picker, changes
 the interval and saves it, then restores the default `12 hours`, so the stored value is unchanged
-when the flow ends.
+when the flow ends. It also asserts the **24-hour cap**: hours offer `1–24` (no `25` chip on touch;
+the D-pad stops on *Every 24 hours*) while days still offer `25–30`. And it proves the **fixed footer**
+(`0.12.0`): the Save/Cancel bounds are recorded up front and re-checked after each unit change, so a
+rebuilt value list can no longer shift the buttons.
 
 `landscape` (`0.10.1`) is non-destructive too. It locks `user_rotation=1` (auto-rotate off), walks the
 touch Main View, Settings, interval picker, language picker, version picker and notes overlay, and
 asserts every expected label is **fully inside the display bounds**, not merely present in a dump —
-swiping first where a page is meant to scroll. That is what caught the two clipping bugs the portrait
-flows could not see ([Finding 9](../docs/08-app-implementation.md#finding-9--short-landscape-screens-clipped-two-touch-pickers)).
+swiping first where a page is meant to scroll. Its swipe helper keeps every swipe inside the touchable
+rectangle and above the overlaid Save/Cancel footer, so it still reaches the chips and the rows above
+them after returning from a sub-page. That is what caught the two clipping bugs the portrait flows
+could not see ([Finding 9](../docs/08-app-implementation.md#finding-9--short-landscape-screens-clipped-two-touch-pickers)).
 It restores the original rotation, app language and *Allow older versions* switch in a `finally`;
 on a TV profile it does nothing, since those layouts are landscape already. On a `targetSdk` 35 device
 it also reads the applied insets from the diagnostics report and asserts they clear the status bar
 and at least one nav edge ([Finding 10](../docs/08-app-implementation.md#finding-10--api-35-edge-to-edge-puts-tabs-under-the-system-bars)).
 
+`self-notify` (rung 2) is non-destructive and needs **no published release**. It fires the
+DUMP-guarded `SELF_CHECK` broadcast twice — once per synthetic tag (`v0.99.0-test`, then
+`v0.98.0-test`, both from `config.json`) — and each tag goes through the same
+announce → dedupe → `NotificationManager.notify()` path the real background check uses. Because
+that dedupe state survives a re-run, the flow appends `-r` to both tags while the stored tag matches
+either one, so a second run really does post instead of being silently deduped. It asserts the
+persisted state (`self_latest`/`self_notified`) over the diagnostics broadcast and the posted
+notice (id `1002`, channel `self_updates`) over `dumpsys notification`, then repeats the first tag to
+prove the dedupe. On a **touch** lane it also opens the shade, taps the notice's
+`expandableNotificationRow` (the title TextView itself is not clickable), and asserts the deep-link
+landed in `SettingsActivity`, cancelled the notice and wrote the `self.notice_hint` summary into the
+**Update Plezy Updater…** row. A **TV** has no shade to pull, so that step is skipped there; the
+`PendingIntent` is the same code on every platform. See
+[11 § Rung 2](../docs/11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).
+
 Because API 35 runs edge-to-edge, a node can be *visible* in a dump yet have its centre under the
 gesture-nav bar, where `input tap` goes to the bar instead of the app. The shared `_safe_rect()` reads
 the bar bounds out of the dump (with a conservative bottom inset where SystemUI does not expose them,
 as on API 34) and `_reveal()` scrolls a labelled row until it is fully inside that rectangle before
-tapping — it also corrects an overshoot clamped under the top bar. `_scroll_list_to()` sweeps in both
-directions, since on the interval picker the units sit above the number grid and Save below it.
+tapping — it also corrects an overshoot clamped under the top bar. `_scroll_region()` narrows a
+swipe to the ScrollView's touchable part, stopping short of the overlaid action bar and the
+gesture-nav strip (which reports `wm size` in the device's *natural* orientation, so landscape swipes
+swap it). `_scroll_list_to()` / `_swipe_to()` sweep in both directions, since a target can sit above
+or below the current scroll position.
 
 Before any of that, `run.py` runs the static string-parity check (`test/check_strings.py`) — no
 device needed, and a locale that drifted from `values/` would otherwise make a flow look for a
@@ -238,8 +262,9 @@ vs `tap` from Android's own touchscreen resource qualifier (`res/values-finger/`
 nothing for the harness to set. `check_strings.py` keeps those files in parity.
 
 `config.json` holds the non-localised bits: package/activity names, the language-picker rows, the
-diagnostics broadcast action, the device profiles, and the two versions the flows use (`latest`,
-`older`). Bump the versions when upstream moves on, or pass `--latest` / `--older`.
+diagnostics broadcast action, the self-update test seam (`self_check_action`, `self_notice_id`,
+`self_notice_channel`, `self_test_tags`), the device profiles, and the two versions the flows use
+(`latest`, `older`). Bump the versions when upstream moves on, or pass `--latest` / `--older`.
 
 ## Quota + device + notification check (A3 + item 2 + item 5)
 
@@ -279,6 +304,13 @@ API 35 reports a top bar plus at least one nav edge and that API 25/34 report no
 `SDK_INT >= 35` guard leaves the older layouts untouched. The landscape flow reads it after a screen
 has been laid out, so the value is live rather than a stored default.
 
+The report also carries the self-update notice state (rung 2): `self_latest=<tag>;self_notified=<tag>`
+with `-` when unset. `self_latest` is the newest tag seen as newer than the running build (or injected
+by the `SELF_CHECK` seam); an up-to-date background check leaves it untouched rather than wiping it, so
+the QA scripts read a stable value. `self_notified` is the dedupe field — the tag whose notice was
+actually posted — and it is the one that proves a repeat check stays silent. `self-notify` asserts both
+against the tag it just announced.
+
 ## String parity
 
 `test/check_strings.py` is a static check over `app/res/values*/strings.xml` — no adb:
@@ -314,11 +346,12 @@ test/
   run.py                 CLI: pick flows + languages + profile, print a summary
   screenshots.py         capture the README images (Main/Settings/pickers) from a device
   harness.py             Device (adb + uiautomator) and the parsed Screen/Node model
-  flows.py               the eight flows, in remote-press terms
+  flows.py               the nine flows, in remote-press terms
   check_strings.py       static parity check for res/values*/strings.xml
   emulator.sh            create / start / provision / stop the AVDs (the emulator lane)
-  config.json            package/activity names, the diagnostics action, the versions,
-                         and the device profiles (stick, tv25, tv30, phone34, phone35)
+  config.json            package/activity names, the diagnostics action, the self-update
+                         seam, the versions, and the device profiles
+                         (stick, tv25, tv30, phone34, phone35)
   jvm/DeviceKindTest.java  plain-Java tests for DeviceKind
   jvm/run.sh             compile + run them (no Android, no device)
   strings/app.<lang>.json            app labels    (per app language)

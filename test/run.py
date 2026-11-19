@@ -30,7 +30,7 @@ from harness import Device, HarnessError, load_config, load_strings
 from flows import Flows
 
 FLOW_ORDER = ["install", "picker-notes", "interval", "downgrade", "upgrade", "uninstall",
-              "clean-install", "landscape"]
+              "clean-install", "landscape", "self-notify"]
 DESTRUCTIVE = {"downgrade", "upgrade", "uninstall", "clean-install", "all"}
 
 

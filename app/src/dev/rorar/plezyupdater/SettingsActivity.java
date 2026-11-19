@@ -33,7 +33,11 @@ public class SettingsActivity extends Activity {
 
     private static final int REQUEST_INTERVAL = 1;
 
+    /** Set on the updater-notice PendingIntent: bring the self-update row into view on arrival. */
+    public static final String EXTRA_SHOW_SELF_UPDATE = "show_self_update";
+
     private LinearLayout content;
+    private ScrollView scroll;
     private Button uninstallButton;
     private TextView uninstallSummary;
     private Button intervalButton;
@@ -74,6 +78,11 @@ public class SettingsActivity extends Activity {
                 getString(R.string.set_notification_desc),
                 Prefs.KEY_NOTIFICATION, Prefs.notificationEnabled(this));
         addNotificationSettings();
+        // A second, independent switch for notices about the updater itself: a user can silence
+        // those without losing Plezy's update notices. The master Notifications switch still wins.
+        addSwitch(getString(R.string.set_self_notice_label),
+                getString(R.string.set_self_notice_desc),
+                Prefs.KEY_SELF_UPDATE_NOTIFICATION, Prefs.selfUpdateNotificationEnabled(this));
         addSwitch(getString(R.string.set_open_prompt_label), getString(R.string.set_open_prompt_desc),
                 Prefs.KEY_OPEN_PROMPT, Prefs.openPromptEnabled(this));
 
@@ -114,6 +123,9 @@ public class SettingsActivity extends Activity {
 
         addSection(getString(R.string.section_about));
         addSelfUpdate();
+        addSwitch(getString(R.string.set_self_delete_apk_label),
+                getString(R.string.set_self_delete_apk_desc),
+                Prefs.KEY_DELETE_SELF_APK, Prefs.deleteSelfApkAfterInstall(this));
         Button about = Ui.actionButton(this, getString(R.string.about_label));
         about.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -141,10 +153,29 @@ public class SettingsActivity extends Activity {
         hintParams.topMargin = Ui.dp(this, 24);
         content.addView(hint, hintParams);
 
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setBackgroundColor(Ui.BG);
         scroll.addView(content);
         setContentView(scroll);
+
+        // Arrived from the "updater has an update" notification. Clear the notice (it has been
+        // acted on), say why the row is highlighted, and bring it into view once layout is done.
+        if (getIntent().getBooleanExtra(EXTRA_SHOW_SELF_UPDATE, false)) {
+            Notifier.cancelSelfNotification(this);
+            if (selfUpdateSummary != null) {
+                selfUpdateSummary.setText(getString(R.string.self_notice_hint));
+            }
+            scroll.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (selfUpdateButton != null) {
+                        int target = selfUpdateButton.getTop() - scroll.getHeight() / 2;
+                        scroll.scrollTo(0, Math.max(0, target));
+                        selfUpdateButton.requestFocus();
+                    }
+                }
+            });
+        }
 
         // Refresh the uninstall row when Android reports the removal, so the summary is correct
         // even before the screen is resumed.
@@ -572,6 +603,12 @@ public class SettingsActivity extends Activity {
                 Notifier.cancelNotification(this);
             }
             refreshNotificationRow();
+        } else if (Prefs.KEY_SELF_UPDATE_NOTIFICATION.equals(key)) {
+            if (enabled) {
+                Notifier.toast(this, getString(R.string.self_notice_on));
+            } else {
+                Notifier.cancelSelfNotification(this);
+            }
         }
     }
 

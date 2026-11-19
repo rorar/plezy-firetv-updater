@@ -33,9 +33,44 @@ public class DiagnosticsReceiver extends BroadcastReceiver {
     /** Explicit action; the receiver is exported so a shell broadcast can reach it. */
     public static final String ACTION = "dev.rorar.plezyupdater.action.DIAGNOSTICS";
 
+    /**
+     * Test-only trigger for the self-update notice. With no extra it runs the real
+     * {@link SelfUpdate#checkAndNotify} path; with {@code --es tag <tag>} it feeds that same
+     * announce/dedupe path a synthetic tag, so a script can exercise "a newer updater exists"
+     * without publishing a release. Guarded by the receiver's DUMP permission — a shell tool only.
+     */
+    public static final String ACTION_SELF_CHECK =
+            "dev.rorar.plezyupdater.action.SELF_CHECK";
+    public static final String EXTRA_TAG = "tag";
+
     @Override
     public void onReceive(Context c, Intent i) {
         final Context app = c.getApplicationContext();
+        if (ACTION_SELF_CHECK.equals(i.getAction())) {
+            final String tag = i.getStringExtra(EXTRA_TAG);
+            final PendingResult pending = goAsync();
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (tag == null) {
+                            SelfUpdate.checkAndNotify(app);
+                        } else {
+                            SelfUpdate.announceForTest(app, tag);
+                        }
+                        pending.setResultCode(-1);
+                        pending.setResultData("self_check=ok;tag="
+                                + (tag == null ? "-" : tag));
+                    } catch (Throwable t) {
+                        pending.setResultCode(0);
+                        pending.setResultData("self_check=error");
+                    } finally {
+                        pending.finish();
+                    }
+                }
+            }, "self-check").start();
+            return;
+        }
         // Read the device classification and the notification state on the main thread (cheap) so
         // both the success and the failure branch can report them.
         final String device = Device.report(app);

@@ -17,6 +17,7 @@
 -->
 <resources>
     <string name="notif_available_text">Tap to open</string>
+    <string name="self_notice_text">Tap to open the update row</string>
     <string name="set_test_notification_msg">Test notification — tap to open</string>
     <string name="picker_hint">Newest first. Installed: %1$s   —   tap a version to install it, or the notes icon to read the release notes.</string>
 

@@ -54,6 +54,8 @@
     <string name="set_notification_desc">Eintrag im Benachrichtigungsbereich.</string>
     <string name="set_notification_blocked">Von Android blockiert. Erlaube Benachrichtigungen, damit Update-Hinweise erscheinen.</string>
     <string name="set_notification_settings">Benachrichtigungseinstellungen öffnen</string>
+    <string name="set_self_notice_label">Benachrichtigungen für Updater-Updates</string>
+    <string name="set_self_notice_desc">Benachrichtigung, wenn eine neuere Plezy Updater-Version veröffentlicht wird.</string>
     <string name="set_open_prompt_label">Zum Öffnen von Plezy auffordern</string>
     <string name="set_open_prompt_desc">Nach einer Installation anbieten, Plezy zu starten.</string>
     <string name="set_auto_label">Automatisch prüfen</string>
@@ -63,6 +65,8 @@
     <string name="set_interval_runs">Läuft %1$s und nach dem Start des Fernsehers. Ein Update braucht eine Bestätigung im System-Installer.</string>
     <string name="set_delete_label">APK nach der Installation löschen</string>
     <string name="set_delete_desc">Die heruntergeladene Datei entfernen, sobald Plezy installiert ist, um Speicher zu sparen.</string>
+    <string name="set_self_delete_apk_label">Updater-APK nach der Installation löschen</string>
+    <string name="set_self_delete_apk_desc">Die heruntergeladene Datei des Updaters nach der Installation entfernen, um Speicher zu sparen. Ausschalten, um eine Kopie für die erneute Installation zu behalten.</string>
     <string name="set_allow_older_label">Ältere Versionen erlauben</string>
     <string name="set_allow_older_desc">Entwickleroption: jede Version wählen, nicht nur neuere.</string>
     <string name="set_uninstall_label">Plezy deinstallieren…</string>
@@ -100,6 +104,8 @@
     <string name="self_checking">Wird geprüft…</string>
     <string name="self_up_to_date">Aktuell — %1$s (Build %2$d).</string>
     <string name="self_failed">Update fehlgeschlagen: %1$s</string>
+    <string name="self_notice_hint">Eine neuere Version ist verfügbar — unten bestätigen, um zu installieren.</string>
+    <string name="self_notice_on">Benachrichtigungen für Updater-Updates an</string>
     <string name="toast_self_installed">Plezy Updater %1$s installiert</string>
     <string name="toast_self_failed">Updater-Installation fehlgeschlagen: %1$s</string>
     <string name="err_self_wrong_package">Heruntergeladene Datei ist nicht Plezy Updater (%1$s)</string>
@@ -184,6 +190,9 @@
     <string name="notif_channel_name">Update-Benachrichtigungen</string>
     <string name="notif_available_title">Plezy %1$s verfügbar</string>
     <string name="notif_available_text">OK zum Öffnen drücken</string>
+    <string name="self_notice_channel_name">Benachrichtigungen für Updater-Updates</string>
+    <string name="self_notice_title">Plezy Updater %1$s verfügbar</string>
+    <string name="self_notice_text">OK drücken, um die Update-Zeile zu öffnen</string>
 
     <string name="err_repo_no_asset">Release %1$s hat kein %2$s</string>
     <string name="err_repo_http">GitHub-API lieferte HTTP %1$d</string>

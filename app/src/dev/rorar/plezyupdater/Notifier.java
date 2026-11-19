@@ -26,14 +26,23 @@ import android.widget.Toast;
  * <p>From API 33 (Android 13) a notification also needs the {@code POST_NOTIFICATIONS} runtime
  * permission. It does not exist before 33, so every use of it is guarded by a
  * {@link Build.VERSION#SDK_INT} check and the request is a no-op on the API 25 stick.
+ *
+ * <p>There are two distinct notices. {@link #notification} is about a new <i>Plezy</i> and opens the
+ * Main View; {@link #selfUpdateNotification} is about a new <i>updater</i> and opens the Settings
+ * row that performs the self-update. They use different ids and (on API 26+) different channels,
+ * so a user can mute one without losing the other. Both go through this class, so neither can
+ * bypass the switches.
  */
 public final class Notifier {
 
     private static final String TAG = "PlezyUpdater";
     private static final int NOTIFICATION_ID = 1001;
+    private static final int SELF_NOTIFICATION_ID = 1002;
 
-    /** The single platform channel the update notification is posted into (API 26+). */
+    /** The platform channel the Plezy update notice is posted into (API 26+). */
     private static final String CHANNEL_ID = "updates";
+    /** Separate channel for notices about the updater itself, so it can be muted on its own. */
+    private static final String SELF_CHANNEL_ID = "self_updates";
 
     /** Request code for the {@code POST_NOTIFICATIONS} dialog; callers pass it back to compare. */
     public static final int REQUEST_POST_NOTIFICATIONS = 0x504E;
@@ -184,6 +193,69 @@ public final class Notifier {
     }
 
     /**
+     * Posts the "the updater itself has an update" notice. Tapping it opens Settings with the
+     * {@link SettingsActivity#EXTRA_SHOW_SELF_UPDATE} extra, which brings the About section's
+     * "Update Plezy Updater…" row into view — the install still needs the user's own confirmation.
+     *
+     * <p>Gated by both switches: the master Notifications switch silences everything, and the
+     * separate updater-notices switch silences just this kind. Returns whether a notice was
+     * actually posted, so the caller only records "told the user" when that is true.
+     */
+    public static boolean selfUpdateNotification(Context c, String title, String text) {
+        if (!Prefs.notificationEnabled(c) || !Prefs.selfUpdateNotificationEnabled(c)) {
+            Log.i(TAG, "updater notice suppressed by settings: " + title);
+            return false;
+        }
+        try {
+            Context app = c.getApplicationContext();
+            Intent open = new Intent(app, SettingsActivity.class);
+            open.putExtra(SettingsActivity.EXTRA_SHOW_SELF_UPDATE, true);
+            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            // API 31 makes the flag mandatory. The extra above is filled in here, at creation, so
+            // IMMUTABLE is correct. Below 31 the flags stay 0 — the API 25 path is unchanged.
+            int piFlags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    ? PendingIntent.FLAG_IMMUTABLE : 0;
+            PendingIntent pi = PendingIntent.getActivity(app, 1, open, piFlags);
+
+            Notification.Builder builder;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ensureSelfChannel(app);
+                builder = new Notification.Builder(app, SELF_CHANNEL_ID);
+            } else {
+                builder = new Notification.Builder(app);
+            }
+
+            Notification n = builder
+                    .setSmallIcon(R.drawable.ic_stat)
+                    .setContentTitle(title)
+                    .setContentText(text)
+                    .setWhen(System.currentTimeMillis())
+                    .setOnlyAlertOnce(true)
+                    .setContentIntent(pi)
+                    .build();
+
+            NotificationManager nm =
+                    (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+            nm.notify(SELF_NOTIFICATION_ID, n);
+            Log.i(TAG, "updater notice posted: " + title);
+            return true;
+        } catch (Throwable t) {
+            Log.e(TAG, "updater notice failed", t);
+            return false;
+        }
+    }
+
+    public static void cancelSelfNotification(Context c) {
+        try {
+            NotificationManager nm =
+                    (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            nm.cancel(SELF_NOTIFICATION_ID);
+        } catch (Throwable ignored) {
+            // nothing to do
+        }
+    }
+
+    /**
      * Creates the platform channel on API 26+. Android 8 makes a channel mandatory for any
      * notification an app with {@code targetSdk >= 26} posts; creating one that already exists is a
      * no-op, so this is safe to call on every post. On API 25 there are no channels — do nothing.
@@ -204,6 +276,26 @@ public final class Notifier {
             nm.createNotificationChannel(channel);
         } catch (Throwable t) {
             Log.e(TAG, "could not create the notification channel", t);
+        }
+    }
+
+    /** The updater-notices channel, created on the same API 26+ guard as the Plezy one. */
+    private static void ensureSelfChannel(Context app) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return;
+        }
+        try {
+            NotificationManager nm =
+                    (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                return;
+            }
+            NotificationChannel channel = new NotificationChannel(SELF_CHANNEL_ID,
+                    app.getString(R.string.self_notice_channel_name),
+                    NotificationManager.IMPORTANCE_DEFAULT);
+            nm.createNotificationChannel(channel);
+        } catch (Throwable t) {
+            Log.e(TAG, "could not create the updater notification channel", t);
         }
     }
 }

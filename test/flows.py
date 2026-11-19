@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The eight verification flows, written the way a person with the remote does them.
+"""The nine verification flows, written the way a person with the remote does them.
 
 Every step is "find the labelled button on screen, tap its centre, wait for the
 next window" — no coordinates are hard-coded, so the same flows run against an
@@ -14,6 +14,7 @@ a German or English Fire OS (strings/system.<lang>.json).
     uninstall      Settings -> Advanced -> Uninstall Plezy…
     clean-install  install from the main screen when nothing is installed
     landscape      rotate a touch device and check each touch screen for clipping (TV: skips)
+    self-notify    a newer updater is announced once, deduped, deep-links to its Settings row
 
 The `all` sequence in run.py runs them in the order above, which starts from
 "latest installed" and ends back on "latest installed".
@@ -61,6 +62,12 @@ class Flows:
             if not size:
                 raise HarnessError(f"cannot read the display size: {out!r}")
             width, height = int(size.group(1)), int(size.group(2))
+            # wm size reports the *natural* orientation. With user_rotation 1/3 the window is
+            # swapped, so the fallback bottom inset must be computed from the swapped height —
+            # otherwise a 640px-tall portrait guess leaves the real 320px landscape window's
+            # gesture-nav area "safe" and a swipe starting there goes Home instead of scrolling.
+            if self.d.get_orientation()[1] in (1, 3):
+                width, height = height, width
         # A conservative bottom inset even when no bar is in the app dump: on API 34 the nav bar
         # belongs to SystemUI, so uiautomator does not show it, but a swipe starting in those
         # bottom pixels goes to the launcher/quick settings instead of the app's scroll view.
@@ -653,6 +660,149 @@ class Flows:
         self.log(f"    ✓ notifications: {got}")
 
     # ------------------------------------------------------------------ #
+    # the self-update notice (rung 2)
+    # ------------------------------------------------------------------ #
+
+    def self_check(self, tag=None):
+        """Fire the DUMP-guarded SELF_CHECK receiver; return its report as a dict.
+
+        With no extra it runs the real {@code releases/latest} check; with {@code --es tag <tag>}
+        it feeds the same announce/dedupe/notification path a synthetic tag. That is the whole
+        trick behind this flow: "a newer updater exists" is provable without publishing a release.
+        """
+        cmd = (f"am broadcast -p {self.c['updater_package']} --include-stopped-packages "
+               f"-a {self.c['self_check_action']}")
+        if tag:
+            cmd += f" --es tag {tag}"
+        out = self.d.shell(cmd, check=False)
+        last = out.strip().splitlines()[-1] if out.strip() else "(no output)"
+        self.log(f"    self-check broadcast: {last}")
+        m = re.search(r'result=(-?\d+)(?:,\s*data="(.*)")?', out)
+        if not m or m.group(1) != "-1" or not m.group(2):
+            raise HarnessError(f"self-check receiver did not answer: {last}")
+        return dict(p.split("=", 1) for p in m.group(2).split(";") if "=" in p)
+
+    def self_notice_dump(self):
+        """(records, titles) for the updater's own notice, straight from dumpsys.
+
+        `dumpsys notification --noredact` shows the notification text from API 24 on; the API 25
+        stick does not know the flag and is not redacted by default, so fall back to the plain
+        command there. `self_notice_id` / `self_notice_channel` keep the ids out of the flow.
+        """
+        out = self.d.shell("dumpsys notification --noredact", check=False)
+        if f"id={self.c['self_notice_id']}" not in out:
+            out = self.d.shell("dumpsys notification", check=False)
+        nid = self.c["self_notice_id"]
+        channel = self.c["self_notice_channel"]
+        records = [l for l in out.splitlines()
+                   if f"id={nid} tag=" in l or f"channel={channel}" in l]
+        titles = [l for l in out.splitlines() if "android.title=String" in l]
+        return records, titles
+
+    def assert_self_notice(self, tag, present=True):
+        """The updater notice must be posted with `tag`, or gone after the deep-link."""
+        records, titles = self.self_notice_dump()
+        want = 1 if present else 0
+        if len(records) != want:
+            raise HarnessError(f"expected {want} updater notice(s), found {len(records)}: "
+                               f"{records}")
+        if present and not any(tag in t for t in titles):
+            raise HarnessError(f"notice title for {tag!r} missing from: {titles}")
+        self.log(f"    ✓ updater notice {'posted' if present else 'cleared'} for {tag}")
+
+    def assert_self_state(self, tag):
+        """Both persisted fields must name `tag` (dedupe proved by a repeated check)."""
+        report = self.check_quota()
+        got = (report or {}).get("self_latest"), (report or {}).get("self_notified")
+        if got != (tag, tag):
+            raise HarnessError(f"self notice state {got} != {(tag, tag)}")
+        self.log(f"    ✓ diagnostics: self_latest={got[0]}, self_notified={got[1]}")
+
+    def _tap_self_notice(self, tag):
+        """Pull the shade down, tap the notice's row, and land in Settings with its deep-link.
+
+        The notice's TextView is not clickable itself; its parent `expandableNotificationRow` is.
+        Find the row whose bounds contain the title's centre and tap that, in one dump→tap step so
+        the shade cannot scroll between the two (a stale coordinate lands on a different notice).
+        """
+        self.d.wake()
+        self.d.shell("input keyevent KEYCODE_HOME", check=False)
+        time.sleep(1.0)
+        size = self.d.shell("wm size", check=False)
+        m = re.search(r"(\d+)x(\d+)", size)
+        if not m:
+            raise HarnessError(f"cannot read the display size: {size!r}")
+        w, h = int(m.group(1)), int(m.group(2))
+        title = None
+        screen = None
+        for _ in range(3):
+            self.d.shell(f"input swipe {w // 2} 80 {w // 2} {int(h * 0.75)} 400", check=False)
+            time.sleep(1.0)
+            screen = self.d.dump()
+            title = screen.find(contains=tag)
+            if title is not None:
+                break
+        if title is None:
+            raise HarnessError(f"notice for {tag!r} not in the shade:\n{screen.pretty()}")
+        rows = [n for n in screen.nodes
+                if n.rid.endswith("expandableNotificationRow")
+                and n.x1 <= title.cx <= n.x2 and n.y1 <= title.cy <= n.y2]
+        target = min(rows, key=lambda n: n.y2 - n.y1) if rows else title
+        self._tap(target, f"updater notice {tag}")
+        self.d.wait_focus("SettingsActivity", timeout=20)
+
+    def self_notify(self):
+        """A newer updater is announced once, deduped, and deep-links to its Settings row.
+
+        Two synthetic tags through the real announce/dedupe path prove every link in the loop
+        without publishing a release: the diagnostics report proves the persisted state, dumpsys
+        proves the notice (id/channel/title), and on a touch lane the notice is tapped to prove the
+        deep-link cancels it and highlights the self-update row. A TV has no shade to tap, so that
+        one step is skipped there — the PendingIntent is the same on every platform.
+        """
+        tags = self.c["self_test_tags"]
+        a, b = tags[0], tags[1]
+        # Dedupe is per tag and survives a re-run (it is the feature under test), so a second run
+        # with the same tags would correctly post nothing. Pick fresh synthetic tags until neither
+        # is the remembered one; this is a harness concern, not a change to the app's behaviour.
+        seen = (self.check_quota() or {}).get("self_notified")
+        while seen in (a, b):
+            a += "-r"
+            b += "-r"
+
+        self.log(f"  announce a synthetic updater release {a}")
+        report = self.self_check(a)
+        if report.get("tag") != a:
+            raise HarnessError(f"self-check report {report} does not carry tag {a!r}")
+        self.assert_self_state(a)
+        self.assert_self_notice(a)
+
+        self.log("  a second check for the same tag must not nag again")
+        self.self_check(a)
+        self.assert_self_state(a)   # dedupe: still the same tag
+        self.assert_self_notice(a)  # still exactly one notice
+
+        if self.c.get("expected_device", {}).get("touch") == "1":
+            self.log("  tap the notice through to the self-update row")
+            self._tap_self_notice(a)
+            self.assert_self_notice(a, present=False)
+            screen = self.d.dump()
+            hint = self.s.app("self.notice_hint")
+            if not screen.has(hint):
+                raise HarnessError(f"deep-link did not show the self-update hint:\n"
+                                   f"{screen.pretty()}")
+            self.log("    ✓ deep-link opened Settings and highlighted the self-update row")
+        else:
+            self.log("  (TV lane: no notification shade to tap; the PendingIntent is "
+                     "verified on the touch lane)")
+
+        self.log(f"  a new tag {b} must be announced again")
+        self.self_check(b)
+        self.assert_self_state(b)
+        self.assert_self_notice(b)
+        self.log(f"    ✓ re-announced for {b} after the first tag")
+
+    # ------------------------------------------------------------------ #
     # assertions
     # ------------------------------------------------------------------ #
 
@@ -811,7 +961,27 @@ class Flows:
             raise HarnessError(f"{label!r} is not on screen:\n{screen.pretty()}")
         return self._check_bounds(node, repr(label), size)
 
-    def _swipe_to(self, label, size, tries=12):
+    def _scroll_region(self, screen, scroll, x_default=None):
+        """Swipe bounds inside ``scroll``, stopping above any overlaid action bar.
+
+        The interval footer covers the bottom of the ScrollView, so a full-height swipe starts on a
+        Save/Cancel button and scrolls nothing. Same for a Back row pinned below another list.
+        """
+        x = scroll.cx if x_default is None else x_default
+        # The ScrollView runs edge to edge under the gesture-nav bar on a short landscape screen.
+        # Start inside the touchable rectangle, or a swipe beginning in the bottom pixels goes Home
+        # instead of scrolling — the same trap _safe_rect guards against for taps.
+        safe_left, safe_top, safe_right, safe_bottom = self._safe_rect(screen)
+        lo = max(scroll.y1 + 12, safe_top + 12)
+        hi = min(scroll.y2 - 12, safe_bottom - 12)
+        labels = {self.s.app("interval.save"), self.s.app("interval.cancel"),
+                  self.s.app("action.back")}
+        for n in screen.nodes:
+            if n.label in labels and n.y1 > scroll.y1:
+                hi = min(hi, n.y1 - 12)
+        return x, lo, hi
+
+    def _swipe_to(self, label, size, tries=16):
         """Scroll a page by finger swipes until ``label`` appears; return ``(screen, node)``.
 
         The interval and language pages are deliberately scrollable on a short landscape screen;
@@ -820,13 +990,23 @@ class Flows:
         back up, keeping every swipe inside the display bounds.
         """
         w, h = size
-        for y1, y2 in ((int(h * 0.82), int(h * 0.28)), (int(h * 0.28), int(h * 0.82))):
+        first = self.d.dump()
+        scroll = next((n for n in first.nodes if "ScrollView" in n.cls), None)
+        if scroll is None:
+            x, y_lo, y_hi = w // 2, int(h * 0.28), int(h * 0.82)
+        else:
+            x, y_lo, y_hi = self._scroll_region(first, scroll)
+        span = y_hi - y_lo
+        if span <= 20:
+            x, y_lo, y_hi, span = w // 2, int(h * 0.28), int(h * 0.82), int(h * 0.54)
+        step = max(40, span // 2)
+        for y1, y2 in ((y_hi, y_hi - step), (y_lo, y_lo + step)):
             for _ in range(tries):
                 screen = self.d.dump()
                 node = screen.find(exact=label)
                 if node is not None:
                     return screen, node
-                self.d.shell(f"input swipe {w // 2} {y1} {w // 2} {y2} 250", check=False)
+                self.d.shell(f"input swipe {x} {y1} {x} {y2} 250", check=False)
                 time.sleep(0.7)
         raise HarnessError(f"could not swipe {label!r} into view")
 
@@ -869,10 +1049,27 @@ class Flows:
             self.open_interval()
             self._on_screen(self.d.dump(), self.s.app("interval.title"), size)
             screen, _ = self._swipe_to(self.s.app("interval.save"), size)
-            self._on_screen(screen, self.s.app("interval.cancel"), size)
-            chips = [n for n in screen.nodes
-                     if n.cls.endswith("Button") and n.text.isdigit()
-                     and n.y1 >= 0 and n.y2 <= size[1] and (n.y2 - n.y1) >= 24]
+            self._on_screen(screen, self.s.app("interval.save"), size)
+            # The two buttons are adjacent but a swipe can land with Save only just entering the
+            # bottom edge, leaving Cancel still below the fold. Scroll for Cancel explicitly rather
+            # than assuming one dump catches both.
+            cancel_screen, _ = self._swipe_to(self.s.app("interval.cancel"), size)
+            self._on_screen(cancel_screen, self.s.app("interval.cancel"), size)
+            # The buttons are in a fixed footer now; scroll the chip grid until a *whole* chip is
+            # visible above the footer (a chip just entering from below is only partly laid out).
+            chips = []
+            for _ in range(12):
+                screen = self.d.dump()
+                scroll = next((n for n in screen.nodes if "ScrollView" in n.cls), None)
+                x, lo, hi = self._scroll_region(screen, scroll)
+                chips = [n for n in screen.nodes
+                         if n.cls.endswith("Button") and n.text.isdigit()
+                         and n.y1 >= lo and n.y2 <= hi and (n.y2 - n.y1) >= 24]
+                if chips:
+                    break
+                self.d.shell(f"input swipe {x} {hi} {x} {hi - max(40, (hi - lo) // 3)} 250",
+                             check=False)
+                time.sleep(0.7)
             if not chips:
                 raise HarnessError(f"no full-size number chip on the interval screen:\n"
                                    f"{screen.pretty()}")
@@ -947,13 +1144,21 @@ class Flows:
 
     def _interval_touch(self):
         self._expect_text(self.s.app("interval.title"), fatal=True)
-        # On a short landscape screen Save/Cancel start below the fold. They are reachable through
-        # the outer ScrollView, so scroll to them instead of assuming the portrait layout.
-        self._scroll_list_to(self.s.app("interval.save"))
-        self._scroll_list_to(self.s.app("interval.cancel"))
+        # Save / Cancel now live in a fixed footer, not at the end of the scrolling chip list.
+        save = self.s.app("interval.save")
+        cancel = self.s.app("interval.cancel")
+        fixed = self._action_bounds(save, cancel)
+        self.log("    ✓ Save / Cancel are pinned in a fixed footer")
 
         days = self.s.app("interval.units.days")
         self._set_interval(3, "days")
+        # Days still run to 30: scroll the grid's last row into view before checking its chips.
+        self._scroll_list_to("30")
+        if self.d.dump().find(exact="25") is None:
+            raise HarnessError("days grid should still offer 25–30")
+        self.log("    ✓ days still offer 25–30")
+        if self._action_bounds(save, cancel) != fixed:
+            raise HarnessError("Save / Cancel moved when the unit changed to days")
         preview = self.s.app("interval.preview", n=3, unit=days)
         self._scroll_list_to(preview)
         self._expect_text(preview, fatal=True)
@@ -966,6 +1171,15 @@ class Flows:
         self.open_interval()
         hours = self.s.app("interval.units.hours")
         self._set_interval(12, "hours")
+        # Hours stop at 24, so the grid is four rows of six and has no 25 chip.
+        self._scroll_list_to("24")
+        screen = self.d.dump()
+        if screen.find(exact="24") is None or screen.find(exact="25") is not None:
+            raise HarnessError("hours grid should offer 1–24 and stop before 25")
+        self.log("    ✓ hours cap at 24 (no 25 chip)")
+        if self._action_bounds(save, cancel) != fixed:
+            raise HarnessError("Save / Cancel moved when the unit changed to hours")
+        self.log("    ✓ Save / Cancel stayed put across unit changes")
         preview = self.s.app("interval.preview", n=12, unit=hours)
         self._scroll_list_to(preview)
         self._expect_text(preview, fatal=True)
@@ -974,10 +1188,11 @@ class Flows:
         self.log("    ✓ restored the default interval (12 hours)")
 
     def _interval_tv(self):
-        # The D-pad layout: two titled columns and the Back-to-cancel hint.
+        # The D-pad layout: two titled columns, a Back-to-cancel hint and a fixed bottom action bar.
         self._expect_text(self.s.app("interval.value_heading"), fatal=True)
         self._expect_text(self.s.app("interval.unit_heading"), fatal=True)
         self._expect_text(self.s.app("interval.cancel_hint"), fatal=True)
+        fixed = self._action_bounds(self.s.app("interval.save"), self.s.app("interval.cancel"))
 
         # Drive both columns. Up clamps at the first entry, so this is deterministic whatever the
         # stored interval was; the flow then presses Back to cancel, so nothing is persisted.
@@ -1004,6 +1219,38 @@ class Flows:
             raise HarnessError(f"the D-pad did not change the unit (still {first_unit!r})")
         self.log(f"    ✓ the D-pad moves the value ({one!r} → {two!r}) "
                  f"and the unit ({first_unit!r} → {second_unit!r})")
+        if self._action_bounds(self.s.app("interval.save"), self.s.app("interval.cancel")) != fixed:
+            raise HarnessError("Save / Cancel moved when the D-pad changed the unit")
+        self.log("    ✓ Save / Cancel stayed put across unit changes")
+
+        # Hours stop at 24: go back to the hours row, into the value column and press DOWN far
+        # past the end. The focus must stop at 24 and the preview must say so.
+        self.d.key("KEYCODE_DPAD_UP")    # days -> hours
+        time.sleep(0.8)
+        self.d.key("KEYCODE_DPAD_LEFT")  # unit column -> value column
+        time.sleep(0.8)
+        for _ in range(30):
+            self.d.key("KEYCODE_DPAD_DOWN")
+        time.sleep(0.8)
+        capped = self._interval_preview_text()
+        self.d.key("KEYCODE_DPAD_DOWN")
+        time.sleep(0.8)
+        still = self._interval_preview_text()
+        want = self.s.app("interval.preview", n=24, unit=self.s.app("interval.units.hours"))
+        if capped != want or still != want:
+            raise HarnessError(f"hours should cap at 24, saw {capped!r} then {still!r}")
+        self.log(f"    ✓ hours cap at 24 (the D-pad stops at {capped!r})")
+
+    def _action_bounds(self, save, cancel):
+        """Bounds of the interval picker's two action buttons, for the fixed-footer assertion."""
+        screen = self.d.dump()
+        bounds = []
+        for label in (save, cancel):
+            node = screen.find(exact=label)
+            if node is None:
+                raise HarnessError(f"interval action {label!r} is not on screen:\n{screen.pretty()}")
+            bounds.append((node.x1, node.y1, node.x2, node.y2))
+        return tuple(bounds)
 
     def _interval_preview_text(self):
         """The picker's live preview line ("Every 12 hours"), read off the screen.
@@ -1054,17 +1301,15 @@ class Flows:
         scroll = next((n for n in screen.nodes if "ScrollView" in n.cls), None)
         if scroll is None:
             raise HarnessError(f"{text!r} is not on screen and there is no scroll view")
-        left, top, right, bottom = self._safe_rect(screen)
-        y_hi = min(scroll.y2 - 12, bottom - 12)
-        y_lo = max(scroll.y1 + 12, top + 12)
+        x, y_lo, y_hi = self._scroll_region(screen, scroll)
         if y_hi <= y_lo:
             raise HarnessError(f"no room to scroll {text!r} into view")
         step = min(240, max(80, (y_hi - y_lo) // 3))
         for y_start, y_end in ((y_hi, max(y_lo, y_hi - step)),
                                (y_lo, min(y_hi, y_lo + step))):
             for _ in range(tries):
-                self.d.shell(f"input swipe {scroll.cx} {y_start} "
-                             f"{scroll.cx} {y_end} 300", check=False)
+                self.d.shell(f"input swipe {x} {y_start} "
+                             f"{x} {y_end} 300", check=False)
                 time.sleep(0.5)
                 node = self.d.dump().find(exact=text)
                 if node is not None:

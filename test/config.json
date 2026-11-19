@@ -10,6 +10,12 @@
   "_notif_comment": "The notif=… field the diagnostics report must carry (roadmap item 5, step 33). 'allowed' on every lane: API 25..32 has no POST_NOTIFICATIONS permission, and run.py grants it on API 33+ before the flows so the one-time dialog never interrupts them.",
   "expected_notif": "allowed",
 
+  "_self_notice_comment": "Rung 2 — the updater announcing its own release. SELF_CHECK is the DUMP-guarded receiver: no --es runs the real releases/latest check, --es tag feeds a synthetic tag into the same announce/dedupe path so the flow needs no published release. The synthetic tags are deliberately fake (v0.99.x) and must not collide with a real release; they are not version-sorted by the seam. self_notice_id/channel are where dumpsys shows the notice.",
+  "self_check_action": "dev.rorar.plezyupdater.action.SELF_CHECK",
+  "self_notice_id": "1002",
+  "self_notice_channel": "self_updates",
+  "self_test_tags": ["v0.99.0-test", "v0.98.0-test"],
+
   "default_profile": "stick",
 
   "profiles": {

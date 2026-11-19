@@ -60,7 +60,10 @@ adb install -r build/plezy-updater.apk
   two-pane `VALUE`|`UNIT` D-pad picker (focus selects; LEFT/RIGHT moves between panes; **Save** at
   the bottom; Back cancels). A **touch** device gets a **six-column grid of number chips** (1–30)
   plus a 2×2 grid of unit chips — tap a number and a unit, watch the live "Every N …" preview, then
-  tap **Save** / **Cancel**. Both live behind **Settings → Edit check interval…** (which only exists
+  tap **Save** / **Cancel**. **Hours are capped at 24** on both layouts (days/weeks/months keep
+  1–30); the value list is rebuilt when the unit changes, so hours are four rows of six on touch and
+  the D-pad stops on *Every 24 hours* (`Prefs.maxValueForUnit`). Both live behind **Settings → Edit
+  check interval…** (which only exists
   while *Check automatically* is on). Two platform traps the touch branch handles: a window with no
   focused view **swallows the first tap**, and a `focusableInTouchMode` row spends the first tap
   giving itself focus — so the touch chips are clickable but not focusable and the root takes focus
@@ -90,6 +93,32 @@ adb install -r build/plezy-updater.apk
   unchanged and `lastUpdateTime` moved. The swap kills the app, so the launcher may come up — just
   `am start` it again. To test end to end you need a **published release newer than the running
   build**; the check is `releases/latest` vs the installed `versionName`.
+- **A newer updater is also announced in the background (rung 2, unreleased).** The periodic job
+  (`CheckJobService`) calls `SelfUpdate.checkAndNotify()` after the Plezy check. When a newer tag
+  exists it posts a **separate** notice — id `1002`, channel `self_updates` on API 26+ (legacy
+  builder on API 25) — deduped per tag and gated by both the master *Notifications* switch and the
+  new *Updater update notices* switch. It only announces; it never downloads or installs. Tapping the
+  notice deep-links to the **Update Plezy Updater…** row (`EXTRA_SHOW_SELF_UPDATE`), cancels the
+  notice and writes the "a newer build is available" summary. On a successful self-install,
+  `InstallResultReceiver` clears the notice state.
+- **Exercise the notice loop without publishing.** `DiagnosticsReceiver` has a DUMP-guarded
+  `SELF_CHECK` action; `--es tag <tag>` feeds a synthetic tag through the same announce/dedupe/notice
+  path:
+  ```bash
+  adb shell am broadcast -p dev.rorar.plezyupdater --include-stopped-packages \
+      -a dev.rorar.plezyupdater.action.SELF_CHECK --es tag v0.99.0-test
+  adb shell am broadcast -p dev.rorar.plezyupdater --include-stopped-packages \
+      -a dev.rorar.plezyupdater.action.DIAGNOSTICS
+  # → …;self_latest=v0.99.0-test;self_notified=v0.99.0-test
+  ```
+  Repeating the same tag must post nothing new; a different tag must announce again. `run.py
+  self-notify` does this on both lanes (see `test/README.md`).
+- **Tapping the notice by hand.** Pull the shade down (`input swipe <w/2> 80 <w/2> <h*0.75> 400`),
+  `uiautomator dump`, then tap the centre of the `expandableNotificationRow` that contains the
+  notice's title — **in one dump→tap step**, because the shade scrolls between the two and a stale
+  coordinate lands on a different app's notification. The title TextView itself is not clickable;
+  its row is. The deep-link is proven by `SettingsActivity` gaining focus, the notice disappearing
+  from `dumpsys notification`, and the self-update row showing the hint text.
 
 ## Testing an install: click the installer button yourself
 
@@ -158,7 +187,7 @@ Prefer the harness over hand-driving when you can:
 ```bash
 cd ~/Code/plezy-firetv-updater
 source local.env                                   # sets FIRE_TV_SERIAL
-python3 -u test/run.py all --yes                   # seven flows
+python3 -u test/run.py all --yes                   # nine flows
 python3 -u test/run.py upgrade --yes
 python3 -u test/run.py install --app-lang de
 ```
