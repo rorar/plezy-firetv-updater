@@ -65,6 +65,9 @@ public class InstallResultReceiver extends BroadcastReceiver {
                 Notifier.toast(c, ctx.getString(R.string.toast_self_installed,
                         SelfUpdate.installedVersionName(c)));
             } else {
+                // A failed or cancelled self-update leaves nothing that could reuse the download:
+                // the next self-update fetches a fresh copy. Remove it whatever the switch says.
+                SelfUpdate.cleanup(c);
                 Notifier.toast(c, ctx.getString(R.string.toast_self_failed,
                         describe(ctx, status, message)));
             }
