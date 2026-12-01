@@ -1295,10 +1295,20 @@ class Flows:
         if capped != want or "24" not in focused:
             raise HarnessError(f"23 DOWN presses from 1 should focus row 24 ({want!r}), "
                                f"saw {capped!r} with focus on {focused}")
-        self.d.key("KEYCODE_DPAD_DOWN")
-        time.sleep(0.8)
+        # The first DOWN can be spent by the column's ScrollView scrolling to its end (row 24 has
+        # focus but is not fully in view yet); the next one leaves the column. So allow up to three
+        # presses, but fail at once if any other number row takes the focus.
+        for _ in range(3):
+            self.d.key("KEYCODE_DPAD_DOWN")
+            time.sleep(0.8)
+            focused = self.d.dump().focused_labels()
+            numbers = [label for label in focused if label.isdigit()]
+            if numbers and numbers != ["24"]:
+                raise HarnessError(f"DOWN from row 24 focused value row {numbers}: "
+                                   f"the hours list does not end at 24")
+            if not numbers:
+                break
         still = self._interval_preview_text()
-        focused = self.d.dump().focused_labels()
         if any(label.isdigit() for label in focused) or still != want:
             raise HarnessError(f"DOWN from row 24 should leave the value column with {want!r} "
                                f"kept, saw {still!r} with focus on {focused}")

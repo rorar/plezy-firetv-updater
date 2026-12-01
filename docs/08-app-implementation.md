@@ -1136,8 +1136,9 @@ chip) while days still offer `25–30`. It also records the Save/Cancel bounds a
 after switching units, proving the fixed footer does not shift when the value list is rebuilt
 (`0.12.0`). On the D-pad branch it drives both columns (UP clamps at the first entry, DOWN steps,
 RIGHT jumps to the unit column), asserts the preview moves in both, counts the hours rows (23 DOWN
-presses from row 1 must focus row 24, and one more must leave the value column, so no row 25
-exists), makes the same fixed-button assertion, and
+presses from row 1 must focus row 24, and further DOWN presses must leave the value column without
+focusing another number, so no row 25 exists; the first of them can be spent scrolling the column to
+its end), makes the same fixed-button assertion, and
 cancels with Back so nothing is persisted. It is the flow that caught
 [Finding 8](#finding-8--the-touch-interval-screen-swallowed-the-first-tap).
 
