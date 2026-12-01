@@ -36,6 +36,18 @@ public final class SelfUpdate {
     /** The asset name on every release. */
     public static final String ASSET = "plezy-updater.apk";
 
+    // Results of checkAndNotify / announceForTest, reported by the SELF_CHECK diagnostics seam.
+    /** A notice for the tag was posted now. */
+    public static final String ANNOUNCED = "announced";
+    /** The tag was already announced, so the dedupe posted nothing. */
+    public static final String ALREADY_NOTIFIED = "already_notified";
+    /** A setting or the system kept the notice from being shown; the tag is not recorded. */
+    public static final String SUPPRESSED = "suppressed";
+    /** releases/latest is not newer than the running build. */
+    public static final String UP_TO_DATE = "up_to_date";
+    /** The check failed (network, unexpected response); details are in logcat. */
+    public static final String ERROR = "error";
+
     /** The downloaded APK's name in the cache (deliberately distinct from Plezy's artefacts). */
     static final String APK_NAME = "plezy-updater-update.apk";
 
@@ -107,17 +119,22 @@ public final class SelfUpdate {
      * An up-to-date result leaves {@code self_latest} untouched: a routine check must not wipe the
      * tag a script injected through {@link #announceForTest}, and "up to date" already has its own
      * evidence in the quota/checked_ms report. Blocking network call — run it off the main thread.
+     *
+     * <p>Returns what happened, for the {@code SELF_CHECK} diagnostics seam: {@link #UP_TO_DATE},
+     * {@link #ERROR}, or one of the {@link #announce} results. The periodic job ignores it.
      */
-    public static void checkAndNotify(Context c) {
+    public static String checkAndNotify(Context c) {
         try {
             Available available = check(c);
-            if (available != null) {
-                Prefs.setSelfLatestTag(c, available.tag);
-                announce(c, available.tag);
+            if (available == null) {
+                return UP_TO_DATE;
             }
+            Prefs.setSelfLatestTag(c, available.tag);
+            return announce(c, available.tag);
         } catch (Throwable t) {
             // A background availability check is best-effort: never break the Plezy check beside it.
             Log.w("PlezyUpdater", "updater availability check failed", t);
+            return ERROR;
         }
     }
 
@@ -126,26 +143,33 @@ public final class SelfUpdate {
      * prove the notice works without publishing a newer release. Called only from the DUMP-guarded
      * {@link DiagnosticsReceiver}. Blocking off the main thread, like the real check.
      */
-    public static void announceForTest(Context c, String tag) {
+    public static String announceForTest(Context c, String tag) {
         Prefs.setSelfLatestTag(c, tag);
-        announce(c, tag);
+        return announce(c, tag);
     }
 
-    private static void announce(Context c, String tag) {
+    /**
+     * Posts the notice for {@code tag} unless it was already shown. Returns {@link #ANNOUNCED} when
+     * a notice was posted, {@link #ALREADY_NOTIFIED} when the dedupe skipped it, and
+     * {@link #SUPPRESSED} when a setting or the system kept it from being shown.
+     */
+    private static String announce(Context c, String tag) {
         if (tag == null) {
-            return;
+            return SUPPRESSED;
         }
         if (tag.equals(Prefs.selfNotifiedTag(c))) {
             Log.i("PlezyUpdater", "updater notice already shown for " + tag);
-            return;
+            return ALREADY_NOTIFIED;
         }
         Context ctx = LocaleHelper.wrap(c);
         boolean posted = Notifier.selfUpdateNotification(c,
                 ctx.getString(R.string.self_notice_title, tag),
                 ctx.getString(R.string.self_notice_text));
-        if (posted) {
-            Prefs.setSelfNotified(c, tag, System.currentTimeMillis());
+        if (!posted) {
+            return SUPPRESSED;
         }
+        Prefs.setSelfNotified(c, tag, System.currentTimeMillis());
+        return ANNOUNCED;
     }
 
     /**

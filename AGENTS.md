@@ -107,12 +107,16 @@ adb install -r build/plezy-updater.apk
   ```bash
   adb shell am broadcast -p dev.rorar.plezyupdater --include-stopped-packages \
       -a dev.rorar.plezyupdater.action.SELF_CHECK --es tag v0.99.0-test
+  # → result=-1, data="self_check=announced;tag=v0.99.0-test"
   adb shell am broadcast -p dev.rorar.plezyupdater --include-stopped-packages \
       -a dev.rorar.plezyupdater.action.DIAGNOSTICS
   # → …;self_latest=v0.99.0-test;self_notified=v0.99.0-test
   ```
-  Repeating the same tag must post nothing new; a different tag must announce again. `run.py
-  self-notify` does this on both lanes (see `test/README.md`).
+  Repeating the same tag must post nothing new (`self_check=already_notified`); a different tag must
+  announce again. `self_check=suppressed` means a setting or the system blocked the notice, and the
+  tag is then not recorded. Without `--es tag` the receiver runs the real `releases/latest` check and
+  can also answer `up_to_date`, or `error` with `result=0`. `run.py self-notify` does this on both
+  lanes (see `test/README.md`).
 - **Tapping the notice by hand.** Pull the shade down (`input swipe <w/2> 80 <w/2> <h*0.75> 400`),
   `uiautomator dump`, then tap the centre of the `expandableNotificationRow` that contains the
   notice's title — **in one dump→tap step**, because the shade scrolls between the two and a stale

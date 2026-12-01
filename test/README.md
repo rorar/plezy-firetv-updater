@@ -48,7 +48,8 @@ DUMP-guarded `SELF_CHECK` broadcast twice — once per synthetic tag (`v0.99.0-t
 announce → dedupe → `NotificationManager.notify()` path the real background check uses. Because
 that dedupe state survives a re-run, the flow appends `-r` to both tags while the stored tag matches
 either one, so a second run really does post instead of being silently deduped. It asserts the
-persisted state (`self_latest`/`self_notified`) over the diagnostics broadcast and the posted
+status the app reports in the broadcast result (`self_check=announced`, then `already_notified` for
+the repeat), the persisted state (`self_latest`/`self_notified`) over the diagnostics broadcast and the posted
 notice (id `1002`, channel `self_updates`) over `dumpsys notification`, then repeats the first tag to
 prove the dedupe. On a **touch** lane it also opens the shade, taps the notice's
 `expandableNotificationRow` (the title TextView itself is not clickable), and asserts the deep-link

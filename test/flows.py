@@ -678,9 +678,23 @@ class Flows:
         last = out.strip().splitlines()[-1] if out.strip() else "(no output)"
         self.log(f"    self-check broadcast: {last}")
         m = re.search(r'result=(-?\d+)(?:,\s*data="(.*)")?', out)
-        if not m or m.group(1) != "-1" or not m.group(2):
+        if not m or not m.group(2):
             raise HarnessError(f"self-check receiver did not answer: {last}")
+        if m.group(1) != "-1":
+            raise HarnessError(f"self-check reported a failure: {last}")
         return dict(p.split("=", 1) for p in m.group(2).split(";") if "=" in p)
+
+    def assert_self_check(self, report, tag, status):
+        """The SELF_CHECK report must name `tag` and the expected `status`.
+
+        The status (announced / already_notified / suppressed) is what the app decided, so this
+        proves the decision directly instead of only through its side effects.
+        """
+        got = report.get("tag"), report.get("self_check")
+        if got != (tag, status):
+            raise HarnessError(f"self-check report {report} != tag={tag!r}, "
+                               f"self_check={status!r}")
+        self.log(f"    ✓ self-check: {status} for {tag}")
 
     def self_notice_dump(self):
         """(records, titles) for the updater's own notice, straight from dumpsys.
@@ -771,14 +785,12 @@ class Flows:
             b += "-r"
 
         self.log(f"  announce a synthetic updater release {a}")
-        report = self.self_check(a)
-        if report.get("tag") != a:
-            raise HarnessError(f"self-check report {report} does not carry tag {a!r}")
+        self.assert_self_check(self.self_check(a), a, "announced")
         self.assert_self_state(a)
         self.assert_self_notice(a)
 
         self.log("  a second check for the same tag must not nag again")
-        self.self_check(a)
+        self.assert_self_check(self.self_check(a), a, "already_notified")
         self.assert_self_state(a)   # dedupe: still the same tag
         self.assert_self_notice(a)  # still exactly one notice
 
@@ -797,7 +809,7 @@ class Flows:
                      "verified on the touch lane)")
 
         self.log(f"  a new tag {b} must be announced again")
-        self.self_check(b)
+        self.assert_self_check(self.self_check(b), b, "announced")
         self.assert_self_state(b)
         self.assert_self_notice(b)
         self.log(f"    ✓ re-announced for {b} after the first tag")

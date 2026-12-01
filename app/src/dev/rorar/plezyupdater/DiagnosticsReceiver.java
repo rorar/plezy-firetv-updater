@@ -38,6 +38,10 @@ public class DiagnosticsReceiver extends BroadcastReceiver {
      * {@link SelfUpdate#checkAndNotify} path; with {@code --es tag <tag>} it feeds that same
      * announce/dedupe path a synthetic tag, so a script can exercise "a newer updater exists"
      * without publishing a release. Guarded by the receiver's DUMP permission — a shell tool only.
+     *
+     * <p>The result data is {@code self_check=<status>;tag=<tag or ->}. The status is one of
+     * {@code announced}, {@code already_notified}, {@code suppressed}, {@code up_to_date} (no tag
+     * only) or {@code error} (no tag only; then the result code is 0 instead of -1).
      */
     public static final String ACTION_SELF_CHECK =
             "dev.rorar.plezyupdater.action.SELF_CHECK";
@@ -53,13 +57,13 @@ public class DiagnosticsReceiver extends BroadcastReceiver {
                 @Override
                 public void run() {
                     try {
-                        if (tag == null) {
-                            SelfUpdate.checkAndNotify(app);
-                        } else {
-                            SelfUpdate.announceForTest(app, tag);
-                        }
-                        pending.setResultCode(-1);
-                        pending.setResultData("self_check=ok;tag="
+                        String status = tag == null
+                                ? SelfUpdate.checkAndNotify(app)
+                                : SelfUpdate.announceForTest(app, tag);
+                        // result=-1 means "the seam ran"; a failed real check reports result=0
+                        // so a script can tell it apart from "up to date".
+                        pending.setResultCode(SelfUpdate.ERROR.equals(status) ? 0 : -1);
+                        pending.setResultData("self_check=" + status + ";tag="
                                 + (tag == null ? "-" : tag));
                     } catch (Throwable t) {
                         pending.setResultCode(0);
