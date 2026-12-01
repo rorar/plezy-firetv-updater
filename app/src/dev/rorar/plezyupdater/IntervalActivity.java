@@ -245,6 +245,10 @@ public class IntervalActivity extends Activity {
         // reachable above the buttons.
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
+        // The root carries the screen margin for both the scrolling chips and the footer, so their
+        // edges line up. Below API 35 this padding is all there is; on 35 applyInsets replaces it
+        // with the same margin plus the system-bar insets.
+        root.setPadding(pad, pad, pad, pad);
         Ui.applyInsets(root, pad);
 
         LinearLayout content = new LinearLayout(this);
@@ -288,7 +292,7 @@ public class IntervalActivity extends Activity {
         });
         final LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.VERTICAL);
-        actions.setPadding(pad, 0, pad, pad);
+        actions.setPadding(0, Ui.dp(this, 8), 0, 0);
         actions.addView(saveButton);
         actions.addView(cancel, topMargin(8));
         FrameLayout.LayoutParams footer = new FrameLayout.LayoutParams(
