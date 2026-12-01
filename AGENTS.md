@@ -61,8 +61,9 @@ adb install -r build/plezy-updater.apk
   the bottom; Back cancels). A **touch** device gets a **six-column grid of number chips** (1–30)
   plus a 2×2 grid of unit chips — tap a number and a unit, watch the live "Every N …" preview, then
   tap **Save** / **Cancel**. **Hours are capped at 24** on both layouts (days/weeks/months keep
-  1–30); the value list is rebuilt when the unit changes, so hours are four rows of six on touch and
-  the D-pad stops on *Every 24 hours* (`Prefs.maxValueForUnit`). Both live behind **Settings → Edit
+  1–30); the value list is rebuilt when the unit changes, so hours are four rows of six on touch.
+  On TV the value list ends at row 24, and DOWN from *Every 24 hours* moves on to the action bar
+  (`Prefs.maxValueForUnit`). Both live behind **Settings → Edit
   check interval…** (which only exists
   while *Check automatically* is on). Two platform traps the touch branch handles: a window with no
   focused view **swallows the first tap**, and a `focusableInTouchMode` row spends the first tap

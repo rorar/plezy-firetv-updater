@@ -26,7 +26,7 @@ tapping a version label, so it installs nothing — on touch it also proves both
 overlay work, the `✕` button and the remote/gesture **Back**. `interval` opens the picker, changes
 the interval and saves it, then restores the default `12 hours`, so the stored value is unchanged
 when the flow ends. It also asserts the **24-hour cap**: hours offer `1–24` (no `25` chip on touch;
-the D-pad stops on *Every 24 hours*) while days still offer `25–30`. And it proves the **fixed footer**
+the TV value list ends at row 24) while days still offer `25–30`. And it proves the **fixed footer**
 (`0.12.0`): the Save/Cancel bounds are recorded up front and re-checked after each unit change, so a
 rebuilt value list can no longer shift the buttons.
 

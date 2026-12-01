@@ -1269,23 +1269,40 @@ class Flows:
             raise HarnessError("Save / Cancel moved when the D-pad changed the unit")
         self.log("    ✓ Save / Cancel stayed put across unit changes")
 
-        # Hours stop at 24: go back to the hours row, into the value column and press DOWN far
-        # past the end. The focus must stop at 24 and the preview must say so.
+        # Hours end at 24. The value rows do not consume DOWN, so DOWN on the last row moves the
+        # focus on to the action bar. Count the rows exactly: from row 1, 23 DOWN presses must land
+        # on row 24, and one more must leave the value column. A row 25 would take that focus.
+        hours = self.s.app("interval.units.hours")
         self.d.key("KEYCODE_DPAD_UP")    # days -> hours
         time.sleep(0.8)
         self.d.key("KEYCODE_DPAD_LEFT")  # unit column -> value column
         time.sleep(0.8)
         for _ in range(30):
+            self.d.key("KEYCODE_DPAD_UP")
+        time.sleep(0.8)
+        # The preview for 1 uses the singular ("Every 1 hour"), which the string table does not
+        # hold, so check the focused row instead.
+        focused = self.d.dump().focused_labels()
+        if "1" not in focused:
+            raise HarnessError(f"UP presses should focus value row 1, focus is on {focused}")
+        for _ in range(23):
             self.d.key("KEYCODE_DPAD_DOWN")
         time.sleep(0.8)
         capped = self._interval_preview_text()
+        want = self.s.app("interval.preview", n=24, unit=hours)
+        focused = self.d.dump().focused_labels()
+        if capped != want or "24" not in focused:
+            raise HarnessError(f"23 DOWN presses from 1 should focus row 24 ({want!r}), "
+                               f"saw {capped!r} with focus on {focused}")
         self.d.key("KEYCODE_DPAD_DOWN")
         time.sleep(0.8)
         still = self._interval_preview_text()
-        want = self.s.app("interval.preview", n=24, unit=self.s.app("interval.units.hours"))
-        if capped != want or still != want:
-            raise HarnessError(f"hours should cap at 24, saw {capped!r} then {still!r}")
-        self.log(f"    ✓ hours cap at 24 (the D-pad stops at {capped!r})")
+        focused = self.d.dump().focused_labels()
+        if any(label.isdigit() for label in focused) or still != want:
+            raise HarnessError(f"DOWN from row 24 should leave the value column with {want!r} "
+                               f"kept, saw {still!r} with focus on {focused}")
+        self.log(f"    ✓ hours end at 24: row 24 is the last value row "
+                 f"(DOWN moves on to {focused or 'the action bar'})")
 
     def _action_bounds(self, save, cancel):
         """Bounds of the interval picker's two action buttons, for the fixed-footer assertion."""

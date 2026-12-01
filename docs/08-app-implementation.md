@@ -622,7 +622,7 @@ list is rebuilt for the current unit: `1–24` for hours, `1–30` for days/week
 rows of six for hours (days stay five rows). `Prefs.intervalValue` clamps on read and
 `setInterval` clamps on write, so a legacy stored "30 hours" runs as 24 until the user saves, and no
 caller can schedule more than a day in hours. The harness's `interval` flow asserts the cap on both
-layouts (no `25` chip on touch, the D-pad stopping on **Every 24 hours** on TV).
+layouts (no `25` chip on touch, the TV value list ending at row **24**).
 
 The backlog asked for a prebuilt picker library. That is not possible here: the build is
 `aapt2` + `javac` + `d8` with **no resource merging**, so an AAR carrying layouts and themes
@@ -1135,8 +1135,9 @@ saves, then reopens and restores `12 hours` — and asserts the hours grid stops
 chip) while days still offer `25–30`. It also records the Save/Cancel bounds and re-checks them
 after switching units, proving the fixed footer does not shift when the value list is rebuilt
 (`0.12.0`). On the D-pad branch it drives both columns (UP clamps at the first entry, DOWN steps,
-RIGHT jumps to the unit column), asserts the preview moves in both, holds DOWN past the end of the
-hours list to prove it stops on **Every 24 hours**, makes the same fixed-button assertion, and
+RIGHT jumps to the unit column), asserts the preview moves in both, counts the hours rows (23 DOWN
+presses from row 1 must focus row 24, and one more must leave the value column, so no row 25
+exists), makes the same fixed-button assertion, and
 cancels with Back so nothing is persisted. It is the flow that caught
 [Finding 8](#finding-8--the-touch-interval-screen-swallowed-the-first-tap).
 

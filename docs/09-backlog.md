@@ -27,7 +27,7 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
 - **Check interval: hours capped at 24 (unreleased `0.12.0`, 2026-11-19).** A check every 25–30
   hours is just "1 day" with a worse label, so the picker now rebuilds its value list on a unit
   change: `1–24` for hours, `1–30` for days/weeks/months (`Prefs.maxValueForUnit`). Hours therefore
-  show four clean rows of six on touch, and the D-pad stops on **Every 24 hours**; `Prefs` also
+  show four clean rows of six on touch, and the TV value list ends at row **24**; `Prefs` also
   clamps on read and write, so a legacy stored "30 hours" runs as 24 until saved. The `interval`
   flow asserts both layouts. See [08 § Check interval](08-app-implementation.md#check-interval).
 
