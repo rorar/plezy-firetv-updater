@@ -710,10 +710,30 @@ class Flows:
             out = self.d.shell("dumpsys notification", check=False)
         nid = self.c["self_notice_id"]
         channel = self.c["self_notice_channel"]
-        records = [l for l in out.splitlines()
+        lines = self._active_notification_lines(out)
+        records = [l for l in lines
                    if f"id={nid} tag=" in l or f"channel={channel}" in l]
-        titles = [l for l in out.splitlines() if "android.title=String" in l]
+        titles = [l for l in lines if "android.title=String" in l]
         return records, titles
+
+    @staticmethod
+    def _active_notification_lines(out):
+        """Only the lines of dumpsys's active `Notification List:` section.
+
+        The same dump also holds `mArchive`, the recently removed notices, in the same record
+        format. Counting it makes a cancelled notice look posted (seen on the API 25 stick after
+        the cleanup). The active section ends at the next line with a two-space indent.
+        """
+        lines = out.splitlines()
+        start = next((i for i, l in enumerate(lines) if l.strip() == "Notification List:"), None)
+        if start is None:
+            return []
+        section = []
+        for line in lines[start + 1:]:
+            if re.match(r"^  \S", line):
+                break
+            section.append(line)
+        return section
 
     def assert_self_notice(self, tag, present=True):
         """The updater notice must be posted with `tag`, or gone after the deep-link."""
