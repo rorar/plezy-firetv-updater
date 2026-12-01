@@ -47,6 +47,8 @@ public final class SelfUpdate {
     public static final String UP_TO_DATE = "up_to_date";
     /** The check failed (network, unexpected response); details are in logcat. */
     public static final String ERROR = "error";
+    /** The test seam removed the notice and the notice state. */
+    public static final String CLEARED = "cleared";
 
     /** The downloaded APK's name in the cache (deliberately distinct from Plezy's artefacts). */
     static final String APK_NAME = "plezy-updater-update.apk";
@@ -146,6 +148,17 @@ public final class SelfUpdate {
     public static String announceForTest(Context c, String tag) {
         Prefs.setSelfLatestTag(c, tag);
         return announce(c, tag);
+    }
+
+    /**
+     * Test seam: cancel the updater notice and forget the notice state ({@code self_latest},
+     * {@code self_notified}), so a {@code self-notify} run leaves no synthetic tag behind. This also
+     * forgets a real tag; the next background check then announces a real newer build once more.
+     */
+    public static String clearForTest(Context c) {
+        Notifier.cancelSelfNotification(c);
+        Prefs.clearSelfNotice(c);
+        return CLEARED;
     }
 
     /**

@@ -42,23 +42,28 @@ public class DiagnosticsReceiver extends BroadcastReceiver {
      * <p>The result data is {@code self_check=<status>;tag=<tag or ->}. The status is one of
      * {@code announced}, {@code already_notified}, {@code suppressed}, {@code up_to_date} (no tag
      * only) or {@code error} (no tag only; then the result code is 0 instead of -1).
+     *
+     * <p>{@code --ez clear true} cancels the notice and clears the notice state instead, and answers
+     * {@code self_check=cleared}. The flow uses it to leave no synthetic tag behind.
      */
     public static final String ACTION_SELF_CHECK =
             "dev.rorar.plezyupdater.action.SELF_CHECK";
     public static final String EXTRA_TAG = "tag";
+    public static final String EXTRA_CLEAR = "clear";
 
     @Override
     public void onReceive(Context c, Intent i) {
         final Context app = c.getApplicationContext();
         if (ACTION_SELF_CHECK.equals(i.getAction())) {
             final String tag = i.getStringExtra(EXTRA_TAG);
+            final boolean clear = i.getBooleanExtra(EXTRA_CLEAR, false);
             final PendingResult pending = goAsync();
             new Thread(new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        String status = tag == null
-                                ? SelfUpdate.checkAndNotify(app)
+                        String status = clear ? SelfUpdate.clearForTest(app)
+                                : tag == null ? SelfUpdate.checkAndNotify(app)
                                 : SelfUpdate.announceForTest(app, tag);
                         // result=-1 means "the seam ran"; a failed real check reports result=0
                         // so a script can tell it apart from "up to date".

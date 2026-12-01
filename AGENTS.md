@@ -115,8 +115,10 @@ adb install -r build/plezy-updater.apk
   Repeating the same tag must post nothing new (`self_check=already_notified`); a different tag must
   announce again. `self_check=suppressed` means a setting or the system blocked the notice, and the
   tag is then not recorded. Without `--es tag` the receiver runs the real `releases/latest` check and
-  can also answer `up_to_date`, or `error` with `result=0`. `run.py self-notify` does this on both
-  lanes (see `test/README.md`).
+  can also answer `up_to_date`, or `error` with `result=0`. `--ez clear true` cancels the notice and
+  clears `self_latest`/`self_notified` (`self_check=cleared`); this also forgets a real tag, so the
+  next background check announces a real newer build once more. `run.py self-notify` does all of
+  this on both lanes and clears up at the end (see `test/README.md`).
 - **Tapping the notice by hand.** Pull the shade down (`input swipe <w/2> 80 <w/2> <h*0.75> 400`),
   `uiautomator dump`, then tap the centre of the `expandableNotificationRow` that contains the
   notice's title — **in one dump→tap step**, because the shade scrolls between the two and a stale

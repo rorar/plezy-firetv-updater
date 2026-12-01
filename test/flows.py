@@ -663,7 +663,7 @@ class Flows:
     # the self-update notice (rung 2)
     # ------------------------------------------------------------------ #
 
-    def self_check(self, tag=None):
+    def self_check(self, tag=None, clear=False):
         """Fire the DUMP-guarded SELF_CHECK receiver; return its report as a dict.
 
         With no extra it runs the real {@code releases/latest} check; with {@code --es tag <tag>}
@@ -674,6 +674,8 @@ class Flows:
                f"-a {self.c['self_check_action']}")
         if tag:
             cmd += f" --es tag {tag}"
+        if clear:
+            cmd += " --ez clear true"
         out = self.d.shell(cmd, check=False)
         last = out.strip().splitlines()[-1] if out.strip() else "(no output)"
         self.log(f"    self-check broadcast: {last}")
@@ -766,6 +768,38 @@ class Flows:
         self.d.wait_focus("SettingsActivity", timeout=20)
 
     def self_notify(self):
+        """Run the self-notify steps, then remove the synthetic notice and state in every case.
+
+        Without the cleanup a run leaves a notice for a release that does not exist, and the
+        diagnostics keep reporting the fake tag. A cleanup failure fails the flow only when the
+        steps passed, so it never hides the first error.
+        """
+        passed = False
+        try:
+            self._self_notify_steps()
+            passed = True
+        finally:
+            try:
+                self._self_notify_cleanup()
+            except HarnessError as e:
+                if passed:
+                    raise
+                self.log(f"    ! cleanup after the failure also failed: {e}")
+
+    def _self_notify_cleanup(self):
+        """Cancel the updater notice and clear self_latest/self_notified through the seam."""
+        self.log("  remove the synthetic notice and state")
+        report = self.self_check(clear=True)
+        if report.get("self_check") != "cleared":
+            raise HarnessError(f"self-check clear answered {report}")
+        self.assert_self_notice("the synthetic tags", present=False)
+        state = self.check_quota() or {}
+        got = state.get("self_latest"), state.get("self_notified")
+        if got != ("-", "-"):
+            raise HarnessError(f"self notice state {got} was not cleared")
+        self.log("    ✓ no synthetic notice or tag left behind")
+
+    def _self_notify_steps(self):
         """A newer updater is announced once, deduped, and deep-links to its Settings row.
 
         Two synthetic tags through the real announce/dedupe path prove every link in the loop

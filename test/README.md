@@ -55,7 +55,11 @@ prove the dedupe. On a **touch** lane it also opens the shade, taps the notice's
 `expandableNotificationRow` (the title TextView itself is not clickable), and asserts the deep-link
 landed in `SettingsActivity`, cancelled the notice and wrote the `self.notice_hint` summary into the
 **Update Plezy Updater…** row. A **TV** has no shade to pull, so that step is skipped there; the
-`PendingIntent` is the same code on every platform. See
+`PendingIntent` is the same code on every platform. At the end, also after a failure, the flow sends
+`SELF_CHECK --ez clear true`, which cancels the notice and clears `self_latest`/`self_notified`, and
+asserts that both report `-` again. So a run leaves no notice for a release that does not exist. The
+clear also forgets a real tag; the next background check then announces a real newer build once more.
+See
 [11 § Rung 2](../docs/11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).
 
 Because API 35 runs edge-to-edge, a node can be *visible* in a dump yet have its centre under the
