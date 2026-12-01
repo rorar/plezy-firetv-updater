@@ -292,7 +292,12 @@ public class IntervalActivity extends Activity {
         });
         final LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.VERTICAL);
+        // The footer is drawn over the scroll view. An opaque background hides the chips that
+        // scroll under it, and a clickable container takes the taps that land in its gaps, so a
+        // tap between Save and Cancel cannot select a chip the user cannot see.
         actions.setPadding(0, Ui.dp(this, 8), 0, 0);
+        actions.setBackgroundColor(Ui.BG);
+        actions.setClickable(true);
         actions.addView(saveButton);
         actions.addView(cancel, topMargin(8));
         FrameLayout.LayoutParams footer = new FrameLayout.LayoutParams(
