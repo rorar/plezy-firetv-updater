@@ -735,10 +735,22 @@ class Flows:
             section.append(line)
         return section
 
-    def assert_self_notice(self, tag, present=True):
-        """The updater notice must be posted with `tag`, or gone after the deep-link."""
-        records, titles = self.self_notice_dump()
+    def assert_self_notice(self, tag, present=True, timeout=5):
+        """The updater notice must be posted with `tag`, or gone after the deep-link.
+
+        notify() and cancel() are asynchronous: the system server adds or removes the record a
+        moment later (on the API 34 emulator a dump 0.3 s after the broadcast still lacked it).
+        So poll for up to `timeout` seconds before judging.
+        """
         want = 1 if present else 0
+        deadline = time.time() + timeout
+        while True:
+            records, titles = self.self_notice_dump()
+            matched = len(records) == want and (
+                not present or any(tag in t for t in titles))
+            if matched or time.time() >= deadline:
+                break
+            time.sleep(0.5)
         if len(records) != want:
             raise HarnessError(f"expected {want} updater notice(s), found {len(records)}: "
                                f"{records}")
