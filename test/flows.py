@@ -1195,6 +1195,7 @@ class Flows:
         cancel = self.s.app("interval.cancel")
         fixed = self._action_bounds(save, cancel)
         self.log("    ✓ Save / Cancel are pinned in a fixed footer")
+        self._assert_touch_edges_align(save)
 
         days = self.s.app("interval.units.days")
         self._set_interval(3, "days")
@@ -1303,6 +1304,25 @@ class Flows:
                                f"kept, saw {still!r} with focus on {focused}")
         self.log(f"    ✓ hours end at 24: row 24 is the last value row "
                  f"(DOWN moves on to {focused or 'the action bar'})")
+
+    def _assert_touch_edges_align(self, save):
+        """Save and the first number chip must share one left edge (±2 px).
+
+        The root carries the screen margin for the chips and the footer. Below API 35 a missing
+        root padding put the chips flush against the screen edge while the footer kept its own
+        margin; on API 35 the footer margin came on top of the insets. Both show up as a gap
+        between the two left edges.
+        """
+        chip = self._scroll_list_to("1")
+        button = self.d.dump().find(exact=save)
+        if button is None:
+            raise HarnessError(f"interval action {save!r} is not on screen")
+        if abs(button.x1 - chip.x1) > 2:
+            raise HarnessError(f"Save starts at x={button.x1} but the chips start at "
+                               f"x={chip.x1}: the footer and the grid have different margins")
+        if chip.x1 <= 0:
+            raise HarnessError(f"the chips start at x={chip.x1}: no screen margin")
+        self.log(f"    ✓ Save and the chips share the left edge x={chip.x1}")
 
     def _action_bounds(self, save, cancel):
         """Bounds of the interval picker's two action buttons, for the fixed-footer assertion."""
