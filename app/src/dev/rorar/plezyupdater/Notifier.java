@@ -206,6 +206,13 @@ public final class Notifier {
             Log.i(TAG, "updater notice suppressed by settings: " + title);
             return false;
         }
+        // notify() does not throw when Android drops the notice (API 33+ permission missing, app
+        // notifications off, or the self_updates channel muted). Report that as "not posted", so
+        // the caller does not record the tag and the notice can still appear once it is allowed.
+        if (!systemAllows(c) || selfChannelMuted(c.getApplicationContext())) {
+            Log.i(TAG, "updater notice blocked by the system: " + title);
+            return false;
+        }
         try {
             Context app = c.getApplicationContext();
             Intent open = new Intent(app, SettingsActivity.class);
@@ -276,6 +283,31 @@ public final class Notifier {
             nm.createNotificationChannel(channel);
         } catch (Throwable t) {
             Log.e(TAG, "could not create the notification channel", t);
+        }
+    }
+
+    /**
+     * True on API 26+ when the user muted the updater-notices channel in the system settings. The
+     * channel is created first, so a fresh install reads its default importance. Always false on
+     * API 25 (no channels) and when the state cannot be read.
+     */
+    private static boolean selfChannelMuted(Context app) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return false;
+        }
+        try {
+            ensureSelfChannel(app);
+            NotificationManager nm =
+                    (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                return false;
+            }
+            NotificationChannel channel = nm.getNotificationChannel(SELF_CHANNEL_ID);
+            return channel != null
+                    && channel.getImportance() == NotificationManager.IMPORTANCE_NONE;
+        } catch (Throwable t) {
+            Log.e(TAG, "could not read the updater notification channel", t);
+            return false;
         }
     }
 
