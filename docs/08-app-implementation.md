@@ -381,13 +381,12 @@ same download/verify/install pipeline at the updater's own GitHub release
 - **The install is still the user's own.** The entry point is **Settings → About → "Update Plezy
   Updater…"**; the last step is the stock installer's own confirmation. The row releases its busy
   state in `onResume` if the user cancels at the installer. Nothing installs behind the user's back.
-- **The downloaded APK is deleted only on success, and only when asked.** The self-update branch of
-  `InstallResultReceiver` used to call `SelfUpdate.cleanup(c)` unconditionally; it now does so only
-  for `STATUS_SUCCESS` and only when **Settings → About → Delete updater APK after installing** is
-  on (`Prefs.KEY_DELETE_SELF_APK`, default **on** to match the old behaviour). Turning it off keeps
-  the verified APK in the cache as an offline copy for reinstalling the same build. The APK is left
-  in place until the result is known on purpose, so the installer session's own copy never races a
-  delete; a failed or cancelled install therefore never loses the download.
+- **The downloaded APK is deleted once the result is known, whatever the result.** The self-update
+  branch of `InstallResultReceiver` calls `SelfUpdate.cleanup(c)` for success, failure and a cancel
+  at the installer. The APK stays in place until that result arrives on purpose, so the installer
+  session's own copy never races a delete. Nothing reuses a kept copy: the next self-update deletes
+  any old file and downloads a fresh one. So the unreleased `0.12.0` draft's *Delete updater APK
+  after installing* switch was removed before the release.
 
 ### The background notice (rung 2, unreleased)
 
@@ -546,7 +545,6 @@ rows are action rows, not switches.
 | Allow older versions | Developer | `allow_older_versions` | off | Shows **Choose version…** and sets the hidden downgrade flag |
 | Check GitHub quota… | Diagnostics | `quota_*` | Not checked yet | Live `/rate_limit` check, also remotely triggerable (A3) |
 | Update Plezy Updater… | About | — | — | Checks this repo's own releases and installs a newer updater build (manual, rung 2) |
-| Delete updater APK after installing | About | `delete_self_apk_after_install` | **on** | Removes the updater's own downloaded APK after a *successful* self-install; off keeps a verified copy for reinstalling |
 | About Plezy Updater… | About | — | — | About screen; the version line sits inline below it (A7) |
 
 Every message goes through `Notifier`, so a switched-off channel stays silent everywhere,

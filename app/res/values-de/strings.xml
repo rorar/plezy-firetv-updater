@@ -65,8 +65,6 @@
     <string name="set_interval_runs">Läuft %1$s und nach dem Start des Fernsehers. Ein Update braucht eine Bestätigung im System-Installer.</string>
     <string name="set_delete_label">APK nach der Installation löschen</string>
     <string name="set_delete_desc">Die heruntergeladene Datei entfernen, sobald Plezy installiert ist, um Speicher zu sparen.</string>
-    <string name="set_self_delete_apk_label">Updater-APK nach der Installation löschen</string>
-    <string name="set_self_delete_apk_desc">Die heruntergeladene Datei des Updaters nach der Installation entfernen, um Speicher zu sparen. Ausschalten, um eine Kopie für die erneute Installation zu behalten.</string>
     <string name="set_allow_older_label">Ältere Versionen erlauben</string>
     <string name="set_allow_older_desc">Entwickleroption: jede Version wählen, nicht nur neuere.</string>
     <string name="set_uninstall_label">Plezy deinstallieren…</string>

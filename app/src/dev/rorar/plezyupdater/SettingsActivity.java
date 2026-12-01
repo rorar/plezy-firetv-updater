@@ -123,9 +123,6 @@ public class SettingsActivity extends Activity {
 
         addSection(getString(R.string.section_about));
         addSelfUpdate();
-        addSwitch(getString(R.string.set_self_delete_apk_label),
-                getString(R.string.set_self_delete_apk_desc),
-                Prefs.KEY_DELETE_SELF_APK, Prefs.deleteSelfApkAfterInstall(this));
         Button about = Ui.actionButton(this, getString(R.string.about_label));
         about.setOnClickListener(new View.OnClickListener() {
             @Override

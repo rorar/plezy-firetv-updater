@@ -15,8 +15,6 @@ public final class Prefs {
     public static final String KEY_AUTO_CHECK = "auto_check_enabled";
     public static final String KEY_ALLOW_OLDER = "allow_older_versions";
     public static final String KEY_DELETE_APK = "delete_apk_after_install";
-    /** The updater's own downloaded APK; on by default, matching the current behaviour. */
-    public static final String KEY_DELETE_SELF_APK = "delete_self_apk_after_install";
     public static final String KEY_OPEN_PROMPT = "open_prompt_enabled";
     private static final String KEY_LANGUAGE = "app_language";
     private static final String KEY_LAST_CHECK = "last_check_ms";
@@ -126,11 +124,6 @@ public final class Prefs {
      */
     public static boolean deleteApkAfterInstall(Context c) {
         return sp(c).getBoolean(KEY_DELETE_APK, true);
-    }
-
-    /** Delete this updater's own downloaded APK after a successful self-install. On by default. */
-    public static boolean deleteSelfApkAfterInstall(Context c) {
-        return sp(c).getBoolean(KEY_DELETE_SELF_APK, true);
     }
 
     /**

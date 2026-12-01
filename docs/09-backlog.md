@@ -40,13 +40,14 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   verifies the overlay keeps the chips reachable on a 640×320 screen. See
   [08 § Check interval](08-app-implementation.md#check-interval).
 
-- **Delete updater APK after a self-install (unreleased `0.12.0`, 2026-11-19).** The updater keeps its
-  own downloaded APK in the cache after replacing itself; the Plezy install already had a "Delete APK
-  after installing" switch, but the self-update branch had no equivalent. New **Settings → About →
-  Delete updater APK after installing** (`Prefs.KEY_DELETE_SELF_APK`, default **on** to preserve the
-  old behaviour) gates `SelfUpdate.cleanup`, which now runs only after a successful self-install. Off
-  keeps a verified copy for reinstalling the same release; a failed or cancelled install never loses
-  the download either way. See [08 § Self-update](08-app-implementation.md#self-update-the-updater).
+- **Delete updater APK after a self-install (unreleased `0.12.0`, 2026-11-19; reworked 2026-12-01).**
+  The first `0.12.0` draft added **Settings → About → Delete updater APK after installing**
+  (`Prefs.KEY_DELETE_SELF_APK`, default on), which ran `SelfUpdate.cleanup` only after a successful
+  self-install. The review found two faults: a failed or cancelled self-install left the APK in the
+  cache, and the "keep a copy for reinstalling" promise had no reinstall path behind it (the next
+  self-update deletes the file first). The switch is removed before the release, and
+  `InstallResultReceiver` now deletes the updater APK after every self-install result. See
+  [08 § Self-update](08-app-implementation.md#self-update-the-updater).
 
 - **`targetSdk` 25 → 26 (roadmap item 5, first step).** Landed 2026-11-17 (`0.5.0`): the notification
   now lives in a platform channel on API 26+ (`Notifier.ensureChannel`, `notif_channel_name`) while

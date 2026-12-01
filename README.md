@@ -99,8 +99,6 @@ Diagnostics / About sections:
 - **Language** — **System default** (follows the Fire TV) or English / Deutsch / Français /
   Español, each with a bundled flag. The choice is stored and applied on the next screen.
 - **Delete APK after installing** — on by default, frees the downloaded APK once installed.
-- **Delete updater APK after installing** — on by default: after the updater replaces itself, remove
-  its own downloaded APK too. Turn it off to keep a verified copy for reinstalling that build.
 - **Uninstall Plezy…** — removes Plezy through the stock uninstaller, after a confirm.
 - **Allow older versions** — developer option: pick any release, not just newer ones. A downgrade
   uninstalls Plezy and reinstalls the older build (Android 7.1 cannot downgrade directly), so it
