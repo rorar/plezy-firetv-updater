@@ -1050,8 +1050,8 @@ No Gradle. `app/build.sh` runs `aapt2` → `javac` (JDK 17) → `d8` → `zipali
 
 ```bash
 cd app
-BT=/tmp/opencode/sdk/android-15 \
-AJ=/tmp/opencode/sdk/android-35/android.jar \
+BT=~/Android/Sdk/build-tools/35.0.0 \
+AJ=~/Android/Sdk/platforms/android-35/android.jar \
 ./build.sh
 adb install -r build/plezy-updater.apk
 ```

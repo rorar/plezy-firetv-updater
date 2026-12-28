@@ -37,8 +37,9 @@ DESTRUCTIVE = {"downgrade", "upgrade", "uninstall", "clean-install", "all"}
 def build_and_install(device, args, package):
     app_dir = os.path.join(harness.REPO, "app")
     env = dict(os.environ)
-    env.setdefault("BT", "/tmp/opencode/sdk/android-15")
-    env.setdefault("AJ", "/tmp/opencode/sdk/android-35/android.jar")
+    sdk = env.get("ANDROID_HOME") or os.path.expanduser("~/Android/Sdk")
+    env.setdefault("BT", os.path.join(sdk, "build-tools", "35.0.0"))
+    env.setdefault("AJ", os.path.join(sdk, "platforms", "android-35", "android.jar"))
     print(f"  building the updater ({app_dir}) …")
     subprocess.run(["./build.sh"], cwd=app_dir, env=env, check=False)
     apk = os.path.join(app_dir, "build", "plezy-updater.apk")

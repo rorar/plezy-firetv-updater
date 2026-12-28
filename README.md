@@ -138,7 +138,7 @@ Build (no Gradle — `aapt2` + `javac` + `d8` + `zipalign` + `apksigner`):
 
 ```bash
 cd app
-BT=/tmp/opencode/sdk/android-15 AJ=/tmp/opencode/sdk/android-35/android.jar ./build.sh
+BT=~/Android/Sdk/build-tools/35.0.0 AJ=~/Android/Sdk/platforms/android-35/android.jar ./build.sh
 adb install -r build/plezy-updater.apk
 ```
 
