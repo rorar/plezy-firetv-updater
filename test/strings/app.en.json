@@ -3,7 +3,7 @@
   "_comment": "The updater app's own UI strings in English, matching res/values/strings.xml. The app is runtime-switchable, so a run sets this language before driving the flows.",
 
   "main": {
-    "title": "Plezy Updater",
+    "title": "Updater for Plezy",
     "install_update": "Install update",
     "install_version": "Install {version}",
     "whats_new": "What's new",
@@ -64,7 +64,7 @@
 
   "self": {
     "_comment": "The updater's own update row and the hint the self-update notice's deep-link writes into its summary. Matching the hint proves the EXTRA_SHOW_SELF_UPDATE intent was honoured, not just any Settings launch.",
-    "row_label": "Update Plezy Updater…",
+    "row_label": "Update this app…",
     "notice_hint": "A newer build is available — confirm below to install."
   },
 

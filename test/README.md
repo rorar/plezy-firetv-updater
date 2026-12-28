@@ -54,7 +54,7 @@ notice (id `1002`, channel `self_updates`) over `dumpsys notification`, then rep
 prove the dedupe. On a **touch** lane it also opens the shade, taps the notice's
 `expandableNotificationRow` (the title TextView itself is not clickable), and asserts the deep-link
 landed in `SettingsActivity`, cancelled the notice and wrote the `self.notice_hint` summary into the
-**Update Plezy Updater…** row. A **TV** has no shade to pull, so that step is skipped there; the
+**Update this app…** row. A **TV** has no shade to pull, so that step is skipped there; the
 `PendingIntent` is the same code on every platform. At the end, also after a failure, the flow sends
 `SELF_CHECK --ez clear true`, which cancels the notice and clears `self_latest`/`self_notified`, and
 asserts that both report `-` again. So a run leaves no notice for a release that does not exist. The

@@ -54,7 +54,7 @@
     <string name="set_notification_blocked">Bloqué par Android. Autorisez les notifications pour voir les avis de mise à jour.</string>
     <string name="set_notification_settings">Ouvrir les réglages de notification</string>
     <string name="set_self_notice_label">Notifications de mise à jour de l\'updater</string>
-    <string name="set_self_notice_desc">Notification lors de la publication d\'une nouvelle version de Plezy Updater.</string>
+    <string name="set_self_notice_desc">Notification lors de la publication d\'une nouvelle version de Updater for Plezy.</string>
     <string name="set_open_prompt_label">Proposer d\'ouvrir Plezy</string>
     <string name="set_open_prompt_desc">Après une installation, proposer de lancer Plezy.</string>
     <string name="set_auto_label">Vérifier automatiquement</string>
@@ -89,23 +89,23 @@
     <string name="set_quota_now">%1$d sur %2$d requêtes restantes · réinitialisation %3$s.</string>
     <string name="set_quota_failed">Échec de la vérification : %1$s</string>
 
-    <string name="about_label">À propos de Plezy Updater…</string>
+    <string name="about_label">À propos de cette application…</string>
     <string name="about_title">À propos</string>
-    <string name="about_version">Plezy Updater %1$s (build %2$d)</string>
+    <string name="about_version">Updater for Plezy %1$s (build %2$d)</string>
     <string name="about_licenses_heading">Licences</string>
     <string name="about_thanks_heading">Remerciements</string>
-    <string name="about_thanks_text">Plezy Updater est un petit utilitaire de sideload qui garde com.edde746.plezy à jour sur ce téléviseur. Merci au projet Plezy pour l\'application qu\'il met à jour, et à GitHub pour l\'hébergement des versions.</string>
+    <string name="about_thanks_text">Updater for Plezy est un petit utilitaire de sideload qui garde com.edde746.plezy à jour sur ce téléviseur. Un projet communautaire, ni créé ni approuvé par le projet Plezy. Merci au projet Plezy pour l\'application qu\'il met à jour, et à GitHub pour l\'hébergement des versions.</string>
 
-    <string name="self_label">Mettre à jour Plezy Updater…</string>
+    <string name="self_label">Mettre à jour cette application…</string>
     <string name="self_hint">Vérifie les versions GitHub de ce projet pour une build plus récente.</string>
     <string name="self_checking">Vérification…</string>
     <string name="self_up_to_date">À jour — %1$s (build %2$d).</string>
     <string name="self_failed">Échec de la mise à jour : %1$s</string>
     <string name="self_notice_hint">Une version plus récente est disponible — confirmez ci-dessous pour installer.</string>
     <string name="self_notice_on">Notifications de mise à jour de l\'updater activées</string>
-    <string name="toast_self_installed">Plezy Updater %1$s installé</string>
+    <string name="toast_self_installed">Updater for Plezy %1$s installé</string>
     <string name="toast_self_failed">Échec de l\'installation de l\'updater : %1$s</string>
-    <string name="err_self_wrong_package">Le fichier téléchargé n\'est pas Plezy Updater (%1$s)</string>
+    <string name="err_self_wrong_package">Le fichier téléchargé n\'est pas Updater for Plezy (%1$s)</string>
     <string name="err_self_older">La build téléchargée %1$d n\'est pas plus récente que l\'installée %2$d</string>
 
     <string name="language_label">Langue</string>
@@ -188,7 +188,7 @@
     <string name="notif_available_title">Plezy %1$s disponible</string>
     <string name="notif_available_text">Appuyez sur OK pour ouvrir</string>
     <string name="self_notice_channel_name">Notifications de mise à jour de l\'updater</string>
-    <string name="self_notice_title">Plezy Updater %1$s disponible</string>
+    <string name="self_notice_title">Updater for Plezy %1$s disponible</string>
     <string name="self_notice_text">Appuyez sur OK pour ouvrir la ligne de mise à jour</string>
 
     <string name="err_repo_no_asset">La version %1$s n\'a pas de %2$s</string>

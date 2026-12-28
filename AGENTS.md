@@ -88,7 +88,7 @@ adb install -r build/plezy-updater.apk
   **D-pad** (`KEYCODE_DPAD_DOWN` to the row, then `KEYCODE_DPAD_CENTER`): `input tap` on that row
   often does not register even though it works on the rows above and below. While it runs the row
   disables and its summary line shows `Downloading… n%` → `Opening the installer…` → the stock
-  installer appears (an *update* dialog for **Plezy Updater**). Confirm it like any install
+  installer appears (an *update* dialog for **Updater for Plezy**). Confirm it like any install
   (`INSTALLIEREN` @ `1115 984`), then prove the in-place replace:
   `dumpsys package dev.rorar.plezyupdater` must show the new `versionCode` with `firstInstallTime`
   unchanged and `lastUpdateTime` moved. The swap kills the app, so the launcher may come up — just
@@ -99,7 +99,7 @@ adb install -r build/plezy-updater.apk
   exists it posts a **separate** notice — id `1002`, channel `self_updates` on API 26+ (legacy
   builder on API 25) — deduped per tag and gated by both the master *Notifications* switch and the
   new *Updater update notices* switch. It only announces; it never downloads or installs. Tapping the
-  notice deep-links to the **Update Plezy Updater…** row (`EXTRA_SHOW_SELF_UPDATE`), cancels the
+  notice deep-links to the **Update this app…** row (`EXTRA_SHOW_SELF_UPDATE`), cancels the
   notice and writes the "a newer build is available" summary. On a successful self-install,
   `InstallResultReceiver` clears the notice state.
 - **Exercise the notice loop without publishing.** `DiagnosticsReceiver` has a DUMP-guarded

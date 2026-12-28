@@ -39,7 +39,7 @@ pipeline pointed at its own APK, with three differences:
   certificate, so `ApkInstaller.verifySelfUpdate` compares the download's signer with the *running
   app's* signer up front, for a readable error instead of `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 
-The row **Settings → About → Update Plezy Updater…** is still the place the install is performed, and
+The row **Settings → About → Update this app…** is still the place the install is performed, and
 the last step is always the system installer's own confirmation. Since rung 2 (below) the updater
 also *announces* a newer build in the background; it never downloads or installs on its own.
 

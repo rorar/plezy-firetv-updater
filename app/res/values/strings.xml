@@ -2,7 +2,7 @@
 <!-- Default (English) strings. Every other values-<lang>/strings.xml overrides a subset of these.
      The app follows the device locale by default; a language picked in Settings overrides it. -->
 <resources>
-    <string name="app_name">Plezy Updater</string>
+    <string name="app_name">Updater for Plezy</string>
 
     <!-- shared -->
     <string name="action_back">Back</string>
@@ -61,7 +61,7 @@
     <string name="set_notification_blocked">Blocked by Android. Allow notifications so update notices appear.</string>
     <string name="set_notification_settings">Open notification settings</string>
     <string name="set_self_notice_label">Updater update notices</string>
-    <string name="set_self_notice_desc">Notification when a newer Plezy Updater is published.</string>
+    <string name="set_self_notice_desc">Notification when a newer Updater for Plezy is published.</string>
     <string name="set_open_prompt_label">Prompt to open Plezy</string>
     <string name="set_open_prompt_desc">After an install, offer to start Plezy.</string>
     <string name="set_auto_label">Check automatically</string>
@@ -89,7 +89,7 @@
     <string name="toast_uninstalled">Plezy uninstalled</string>
     <string name="toast_toast_on">Toast notifications on</string>
     <string name="toast_notifications_on">Notifications are on</string>
-    <string name="notifications_title">Plezy Updater</string>
+    <string name="notifications_title">Updater for Plezy</string>
 
     <!-- diagnostics: GitHub quota -->
     <string name="set_quota_label">Check GitHub quota…</string>
@@ -99,24 +99,24 @@
     <string name="set_quota_failed">Check failed: %1$s</string>
 
     <!-- about -->
-    <string name="about_label">About Plezy Updater…</string>
+    <string name="about_label">About this app…</string>
     <string name="about_title">About</string>
-    <string name="about_version">Plezy Updater %1$s (build %2$d)</string>
+    <string name="about_version">Updater for Plezy %1$s (build %2$d)</string>
     <string name="about_licenses_heading">Licenses</string>
     <string name="about_thanks_heading">Thanks</string>
-    <string name="about_thanks_text">Plezy Updater is a small sideload helper that keeps com.edde746.plezy current on this TV. Thanks to the Plezy project for the app it updates, and to GitHub for hosting the releases.</string>
+    <string name="about_thanks_text">Updater for Plezy is a small sideload helper that keeps com.edde746.plezy current on this TV. A community project, not made or endorsed by the Plezy project. Thanks to the Plezy project for the app it updates, and to GitHub for hosting the releases.</string>
 
     <!-- self-update -->
-    <string name="self_label">Update Plezy Updater…</string>
+    <string name="self_label">Update this app…</string>
     <string name="self_hint">Checks this project\'s GitHub releases for a newer build.</string>
     <string name="self_checking">Checking…</string>
     <string name="self_up_to_date">Up to date — %1$s (build %2$d).</string>
     <string name="self_failed">Update failed: %1$s</string>
     <string name="self_notice_hint">A newer build is available — confirm below to install.</string>
     <string name="self_notice_on">Updater update notices on</string>
-    <string name="toast_self_installed">Plezy Updater %1$s installed</string>
+    <string name="toast_self_installed">Updater for Plezy %1$s installed</string>
     <string name="toast_self_failed">Updater install failed: %1$s</string>
-    <string name="err_self_wrong_package">Downloaded file is not Plezy Updater (%1$s)</string>
+    <string name="err_self_wrong_package">Downloaded file is not Updater for Plezy (%1$s)</string>
     <string name="err_self_older">Downloaded build %1$d is not newer than the installed %2$d</string>
 
     <!-- language -->
@@ -213,7 +213,7 @@
     <string name="notif_available_title">Plezy %1$s available</string>
     <string name="notif_available_text">Press OK to open</string>
     <string name="self_notice_channel_name">Updater update notices</string>
-    <string name="self_notice_title">Plezy Updater %1$s available</string>
+    <string name="self_notice_title">Updater for Plezy %1$s available</string>
     <string name="self_notice_text">Press OK to open the update row</string>
 
     <!-- network / release feed errors -->

@@ -195,7 +195,7 @@ public final class Notifier {
     /**
      * Posts the "the updater itself has an update" notice. Tapping it opens Settings with the
      * {@link SettingsActivity#EXTRA_SHOW_SELF_UPDATE} extra, which brings the About section's
-     * "Update Plezy Updater…" row into view — the install still needs the user's own confirmation.
+     * "Update this app…" row into view — the install still needs the user's own confirmation.
      *
      * <p>Gated by both switches: the master Notifications switch silences everything, and the
      * separate updater-notices switch silences just this kind. Returns whether a notice was

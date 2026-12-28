@@ -10,7 +10,7 @@
     <string name="main_subtitle">Garde com.edde746.plezy à jour sur cet appareil.</string>
     <string name="set_auto_desc">S\'exécute à l\'intervalle ci-dessous et après le démarrage de l\'appareil.</string>
     <string name="set_interval_runs">S\'exécute %1$s et après le démarrage de l\'appareil. Une mise à jour nécessite une confirmation sur l\'écran d\'installation du système.</string>
-    <string name="about_thanks_text">Plezy Updater est un petit utilitaire de sideload qui garde com.edde746.plezy à jour sur cet appareil. Merci au projet Plezy pour l\'application qu\'il met à jour, et à GitHub pour l\'hébergement des versions.</string>
+    <string name="about_thanks_text">Updater for Plezy est un petit utilitaire de sideload qui garde com.edde746.plezy à jour sur cet appareil. Un projet communautaire, ni créé ni approuvé par le projet Plezy. Merci au projet Plezy pour l\'application qu\'il met à jour, et à GitHub pour l\'hébergement des versions.</string>
     <string name="interval_note">S\'exécute pendant que l\'appareil est allumé. Un mois compte pour 30 jours.</string>
     <string name="progress_confirm">Confirmez l\'installation sur l\'appareil.</string>
 </resources>

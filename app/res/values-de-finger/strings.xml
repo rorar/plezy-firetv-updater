@@ -10,7 +10,7 @@
     <string name="main_subtitle">Hält com.edde746.plezy auf diesem Gerät aktuell.</string>
     <string name="set_auto_desc">Läuft im folgenden Intervall und nach dem Start des Geräts.</string>
     <string name="set_interval_runs">Läuft %1$s und nach dem Start des Geräts. Ein Update braucht eine Bestätigung im System-Installer.</string>
-    <string name="about_thanks_text">Plezy Updater ist ein kleines Sideload-Hilfsprogramm, das com.edde746.plezy auf diesem Gerät aktuell hält. Dank an das Plezy-Projekt für die App, die es aktualisiert, und an GitHub für das Hosten der Releases.</string>
+    <string name="about_thanks_text">Updater for Plezy ist ein kleines Sideload-Hilfsprogramm, das com.edde746.plezy auf diesem Gerät aktuell hält. Ein Community-Projekt, das nicht vom Plezy-Projekt stammt und nicht von ihm unterstützt wird. Dank an das Plezy-Projekt für die App, die es aktualisiert, und an GitHub für das Hosten der Releases.</string>
     <string name="interval_note">Läuft, solange das Gerät an ist. Ein Monat wird als 30 Tage behandelt.</string>
     <string name="progress_confirm">Die Installation auf dem Gerät bestätigen.</string>
 </resources>

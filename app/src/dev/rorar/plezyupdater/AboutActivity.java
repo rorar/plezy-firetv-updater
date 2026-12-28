@@ -96,7 +96,7 @@ public class AboutActivity extends Activity {
     }
 
     /**
-     * "Plezy Updater 0.2.0 (2)" — read from the installed package, never hard-coded, so it matches
+     * "Updater for Plezy 0.2.0 (2)" — read from the installed package, never hard-coded, so it matches
      * whatever {@code build.sh} stamped at link time. The single source for the version line:
      * Settings shows the same string inline.
      */

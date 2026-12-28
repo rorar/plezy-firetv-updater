@@ -82,7 +82,7 @@ accent fill, everything else light grey on the dark surface).
 ### Main — a dashboard
 
 ```
-↑ Plezy Updater
+↑ Updater for Plezy
 Keeps com.edde746.plezy up to date on this TV.
 ┌───────────────────────────────────────────────┐
 │ ✓ Plezy is up to date                          │   ← glyph + colour by state
@@ -180,7 +180,7 @@ dependency: the handful of PNGs ship as ordinary `drawable-*dpi` resources.
 
 ### About — version, licences, credits
 
-**Settings → About Plezy Updater…** opens a plain screen: the version line read back from the
+**Settings → About this app…** opens a plain screen: the version line read back from the
 package manager, then a **Licenses** block (monospaced, muted, from `res/raw/licenses.txt`) and a
 **Thanks** note, with a **Back** button that holds the focus. The version line is the same string
 Settings shows inline, so the two can never disagree.

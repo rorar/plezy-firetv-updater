@@ -29,6 +29,9 @@ Verified between **2026-11-13** and **2026-12-28** with Plezy `2.26.0`, ADB `1.0
 - **Real arm64 phone (API 35):** verified with `0.6.0` to `0.9.0` and with `0.11.0`. On the `0.12.0`
   app code, `interval`, `landscape` and `self-notify` were run again. The phone was offline for `0.9.1`/`0.10.0`.
 
+The rename build `0.13.0` passed all nine flows on the phone emulator (API 34) and `install`,
+`picker-notes`, `interval` and `self-notify` on the stick. It was not run on the real phone.
+
 ---
 
 ## Summary
@@ -79,7 +82,7 @@ Verified between **2026-11-13** and **2026-12-28** with Plezy `2.26.0`, ADB `1.0
 | Launcher | 24 `LEANBACK_LAUNCHER` entries, app appears in the Fire TV home row |
 | APK used | `derFrisson/plezy-apks` `2.26.0` → `plezy-android-armeabi-v7a.apk` (90,748,577 bytes) |
 | Installed size | ~87 MB in `/data/app/com.edde746.plezy-1` |
-| Updater | `dev.rorar.plezyupdater` `0.12.0` (`versionCode 14`, minSdk 25 / targetSdk 35) — see [08](08-app-implementation.md) |
+| Updater | `dev.rorar.plezyupdater` `0.13.0` (`versionCode 15`, minSdk 25 / targetSdk 35) — see [08](08-app-implementation.md) |
 
 ## The updater app
 
@@ -113,11 +116,11 @@ Diagnostics / About sections:
   costs two confirmations and erases Plezy's data; the app warns first.
 - **Check GitHub quota…** (Diagnostics) — the live `/rate_limit` value and reset time, also
   triggerable by a script over a broadcast that returns the report.
-- **Update Plezy Updater…** (About) — checks this project's own GitHub releases and installs a
+- **Update this app…** (About) — checks this project's own GitHub releases and installs a
   newer build of the updater itself, in place. The download is verified against the running app's
   signer before anything is installed. Self-update exists since `0.3.0`; an older build
   needs one manual install first.
-- **About Plezy Updater…** (About) — the installed version, the third-party licence and a thanks
+- **About this app…** (About) — the installed version, the third-party licence and a thanks
   note.
 
 **Choose version…** opens the release picker: on a **TV** it is two panes (versions left, release
@@ -164,8 +167,8 @@ and the release notes fly in from the right.
 | **Release notes** | <sub>in the picker's right pane</sub> | <img src="screenshots/phone-notes.png" width="200" alt="Release notes overlay on a phone"> |
 | **Check interval** | <img src="screenshots/tv-interval.png" width="440" alt="Check interval on Android TV"> | <img src="screenshots/phone-interval.png" width="200" alt="Check interval on a phone"> |
 
-The Settings and check-interval images and the phone's Main View show `0.12.0` (2026-12-28). The other
-images date from 2026-11-19; those screens did not change since. The version list itself did: it now
+The Main View and Settings images show `0.13.0`, and the check-interval images show `0.12.0` (both
+2026-12-28). The other images date from 2026-11-19; those screens did not change since. The version list itself did: it now
 starts with the Plezy `3.0.0` betas, because the picker lists pre-releases too.
 
 These are **generated**, not hand-taken: [`test/screenshots.py`](../test/README.md#readme-screenshots)

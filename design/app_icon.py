@@ -120,7 +120,7 @@ def tv_banner(px_w, px_h):
 
     tile = round(0.40 * H)
     font = ImageFont.truetype(FONT_BOLD, round(0.205 * H))
-    line1, line2 = "Plezy", "Updater"
+    line1, line2 = "Updater", "for Plezy"
     text_w = max(font.getlength(line1), font.getlength(line2))
     gap = round(0.06 * H)
 

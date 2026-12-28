@@ -3,7 +3,7 @@ Third-party notices
 
 flag-icons  -  https://github.com/lipis/flag-icons
 --------------------------------------------------
-The language flags bundled with Plezy Updater (English, Deutsch, Français,
+The language flags bundled with Updater for Plezy (English, Deutsch, Français,
 Español) are rendered from the flag-icons pack. flag-icons is distributed
 under the MIT licence, reproduced below.
 

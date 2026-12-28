@@ -1,16 +1,20 @@
-# Plezy Updater
+# Updater for Plezy
 
-**Plezy Updater installs [Plezy](https://github.com/edde746/plezy) on your Fire TV, Android TV or
+**Updater for Plezy installs [Plezy](https://github.com/edde746/plezy) on your Fire TV, Android TV or
 Android phone. It then tells you when a new version is out, and you install it with the remote.**
 
 Plezy is an app for watching your own media library from Plex, Jellyfin or Emby. If you did not get
-Plezy from an app store, nothing on your TV keeps it up to date. Plezy Updater does that job.
+Plezy from an app store, nothing on your TV keeps it up to date. Updater for Plezy does that job.
 
 <p align="center">
-  <img src="docs/screenshots/tv-main.png" width="620" alt="Plezy Updater on a TV. It shows the message: Plezy is up to date.">
+  <img src="docs/screenshots/tv-main.png" width="620" alt="Updater for Plezy on a TV. It shows the message: Plezy is up to date.">
 </p>
 
-**[Download Plezy Updater](https://github.com/rorar/plezy-firetv-updater/releases/latest/download/plezy-updater.apk)**
+> **This is a community project.** It is not made, endorsed or supported by the makers of Plezy, and it
+> is not part of Plezy. If you have a problem with this app, please
+> [report it here](https://github.com/rorar/plezy-firetv-updater/issues) and not to the Plezy project.
+
+**[Download Updater for Plezy](https://github.com/rorar/plezy-firetv-updater/releases/latest/download/plezy-updater.apk)**
 · [Install it on a TV](#install-it-on-a-tv)
 · [Install it on a phone](#install-it-on-a-phone)
 · [Help](#if-something-goes-wrong)
@@ -48,7 +52,7 @@ with Fire TV built in, the middle step is called **Device & Software**.
 
 ## Install it on a TV
 
-You do this once. There are 6 steps. You need about 300 MB of free space, and Plezy Updater shows
+You do this once. There are 6 steps. You need about 300 MB of free space, and Updater for Plezy shows
 your free space at the bottom of its screen. The menu names are those of a Fire TV stick or box. On a
 TV with Fire TV built in, **My Fire TV** is called **Device & Software**. Android TVs use other names.
 
@@ -63,23 +67,23 @@ TV with Fire TV built in, **My Fire TV** is called **Device & Software**. Androi
    - On Fire OS 6, switch on **Apps from Unknown Sources**.
    - On Fire OS 7 or newer, open **Install unknown apps** and switch on **Downloader**.
 
-4. **Download Plezy Updater.** Open Downloader. If it asks for access to your files, choose
+4. **Download Updater for Plezy.** Open Downloader. If it asks for access to your files, choose
    **Allow**. Then enter this address:
 
    ```
    t1p.de/plezyupdater
    ```
 
-   This short address leads to the newest Plezy Updater file on GitHub.
+   This short address leads to the newest Updater for Plezy file on GitHub.
 
 5. **Install it.** When the download is done, your TV asks if you want to install the app. Choose
    **Install**. On Fire OS 7 or newer, open **Settings → My Fire TV → Developer Options → Install
-   unknown apps** again and switch on **Plezy Updater** too.
+   unknown apps** again and switch on **Updater for Plezy** too.
 
-6. **Install Plezy.** Open **Plezy Updater** from your list of apps. Choose the first button. It says
+6. **Install Plezy.** Open **Updater for Plezy** from your list of apps. Choose the first button. It says
    **Install** and the version number. After the download, confirm the install on the next screen.
 
-Plezy Updater then asks if you want to open Plezy.
+Updater for Plezy then asks if you want to open Plezy.
 
 <sub>Steps 1 to 5 follow AFTVnews, the makers of Downloader. Their guides have pictures:
 [find the Developer Options](https://www.aftvnews.com/how-to-find-show-unhide-reveal-developer-options-on-an-amazon-fire-tv-stick-fire-tv-cube-or-fire-tv-smart-tv/)
@@ -87,29 +91,32 @@ and [install an app with Downloader](https://www.aftvnews.com/sideload-apk-app-a
 
 ## Install it on a phone
 
-1. On the phone, [download Plezy Updater](https://github.com/rorar/plezy-firetv-updater/releases/latest/download/plezy-updater.apk).
+1. On the phone, [download Updater for Plezy](https://github.com/rorar/plezy-firetv-updater/releases/latest/download/plezy-updater.apk).
 2. Open the downloaded file. If Android says that your browser may not install apps, allow it in the
    settings that Android offers.
-3. Open **Plezy Updater** and tap the first button. It says **Install** and the version number.
-4. Android asks the same question about Plezy Updater. Allow it, then confirm the install.
+3. Open **Updater for Plezy** and tap the first button. It says **Install** and the version number.
+4. Android asks the same question about Updater for Plezy. Allow it, then confirm the install.
 
 On Android 13 or newer, the app also asks if it may send notifications. Allow this if you want to
 hear about new versions.
 
 <p align="center">
-  <img src="docs/screenshots/phone-main.png" width="220" alt="Plezy Updater on a phone. It shows the message: Plezy is up to date.">
+  <img src="docs/screenshots/phone-main.png" width="220" alt="Updater for Plezy on a phone. It shows the message: Plezy is up to date.">
   &nbsp;&nbsp;
   <img src="docs/screenshots/phone-notes.png" width="220" alt="The list of changes in a new Plezy version, with a button to install that version.">
 </p>
 
 ## When a new version is out
 
-1. Open the notification **Plezy … available**, or open Plezy Updater.
+1. Open the notification **Plezy … available**, or open Updater for Plezy.
 2. Choose **What's new** if you want to read the changes first.
 3. Choose **Install** and confirm.
 
-Plezy Updater can have a new version too. You get a separate notification for that. To check for
-yourself, open **Settings → Update Plezy Updater…**.
+Updater for Plezy can have a new version too. You get a separate notification for that. To check for
+yourself, open **Settings → Update this app…**.
+
+Up to version 0.12.0, this app was called **Plezy Updater**. An update to the new name keeps your
+settings.
 
 ## Settings you may want
 
@@ -117,7 +124,7 @@ yourself, open **Settings → Update Plezy Updater…**.
 |---|---|
 | **Language** | English, German, French or Spanish. The app follows your device unless you choose one. |
 | **Notifications** | Turns all notifications on or off. |
-| **Updater update notices** | Turns off only the notifications about Plezy Updater itself. |
+| **Updater update notices** | Turns off only the notifications about Updater for Plezy itself. |
 | **Check automatically** | Turns the regular check on or off. |
 | **Edit check interval…** | Sets how often the app checks, from every hour to every 30 months. |
 | **Allow older versions** | Adds a **Choose version…** button, so you can go back to an older Plezy. |
@@ -134,12 +141,12 @@ yourself, open **Settings → Update Plezy Updater…**.
 
 | What you see | What to do |
 |---|---|
-| **Signer mismatch — refusing to install** | Your Plezy comes from another source, such as an app store. Update it there. To switch, uninstall Plezy and install it again with Plezy Updater. This erases Plezy's data. |
+| **Signer mismatch — refusing to install** | Your Plezy comes from another source, such as an app store. Update it there. To switch, uninstall Plezy and install it again with Updater for Plezy. This erases Plezy's data. |
 | **Not enough free space** | Free up about 300 MB, then try again. |
 | **GitHub's hourly request limit is reached** | Wait until the time in the message, then try again. |
 | **Blocked by Android** below **Notifications** | Choose **Open notification settings** and allow notifications. |
-| **Your device refuses to install** | Repeat step 3 of the TV guide. On Fire OS 7 or newer, **Plezy Updater** needs its own switch. |
-| **No notification** | The check only runs while the device is on. Open Plezy Updater and choose **Check for updates**. |
+| **Your device refuses to install** | Repeat step 3 of the TV guide. On Fire OS 7 or newer, **Updater for Plezy** needs its own switch. |
+| **No notification** | The check only runs while the device is on. Open Updater for Plezy and choose **Check for updates**. |
 
 Still stuck? [Describe the problem here](https://github.com/rorar/plezy-firetv-updater/issues). You
 need a free GitHub account. Name your device and the message that you see.
@@ -163,12 +170,14 @@ described in [test/README.md](test/README.md).
 
 ## License
 
-Plezy Updater is free to use, change and share under the [MIT License](LICENSE). The language flags in
+Updater for Plezy is free to use, change and share under the [MIT License](LICENSE). The language flags in
 the app come from [flag-icons](https://github.com/lipis/flag-icons), which is also under the MIT
 License. Plezy itself is a separate project with its own license.
 
 ## Not affiliated
 
-Not affiliated with edde746/Plezy, ImranR98/Obtainium or derFrisson/plezy-apks.
+This is an independent community project. It is not affiliated with edde746/Plezy, ImranR98/Obtainium or
+derFrisson/plezy-apks. "Plezy" is the name of the app that this updater installs. The name and the
+logo belong to the Plezy project. This app uses its own icon.
 All trademarks belong to their owners. Numbers in the technical documents are measurements from one
 device, not general claims.

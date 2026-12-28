@@ -3,7 +3,7 @@
   "_comment": "The updater app's own UI strings in German, matching res/values-de/strings.xml. The app is runtime-switchable, so a run sets this language before driving the flows.",
 
   "main": {
-    "title": "Plezy Updater",
+    "title": "Updater for Plezy",
     "install_update": "Update installieren",
     "install_version": "{version} installieren",
     "whats_new": "Neuigkeiten",
@@ -61,7 +61,7 @@
   },
 
   "self": {
-    "row_label": "Plezy Updater aktualisieren…",
+    "row_label": "Diese App aktualisieren…",
     "notice_hint": "Eine neuere Version ist verfügbar — unten bestätigen, um zu installieren."
   },
 

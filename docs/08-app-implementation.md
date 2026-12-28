@@ -1,6 +1,6 @@
 # 08 — The updater app, as built
 
-`app/` is the working updater: `dev.rorar.plezyupdater` **0.12.0** (`versionCode 14`),
+`app/` is the working updater: `dev.rorar.plezyupdater` **0.13.0** (`versionCode 15`),
 minSdk **25** / targetSdk **35**, plain Java, programmatic UI, **no Gradle and no AndroidX**. It is
 verified end-to-end on the API 25 stick (AFTMM, Fire OS 6.7.1.1 / API 25) and, on 2026-11-18/19, on the
 emulator lane (Android TV API 25/30, phone API 34) **and on a real arm64 phone** (LineageOS 22.1 =
@@ -11,6 +11,15 @@ with the notification shade stuck open. The UI is TV-first but both
 pickers now have a **touch layout** too (`0.9.0` for Choose-Version, `0.9.1` for the check interval,
 [roadmap item 3](11-roadmap.md#3-android-tv--phone-compatibility)),
 and the API 33 `POST_NOTIFICATIONS` request path is verified by hand on both API 33+ devices.
+
+> **Name.** Since `0.13.0` the app is called **Updater for Plezy**. Before that it was "Plezy Updater",
+> and older test records keep that name. Plezy's
+> [TRADEMARKS.md](https://github.com/edde746/plezy/blob/main/TRADEMARKS.md) covers names built on
+> "Plezy" and asks for written permission. The new name still contains "Plezy", so it describes the
+> purpose better but does not replace that permission. Three identifiers stay on purpose: the package ID
+> `dev.rorar.plezyupdater` (a new ID would be a different app), the repository name (installed versions
+> read the release tag from the first `releases/latest` redirect, and a renamed repository redirects
+> without a tag) and the asset name `plezy-updater.apk` (installed versions download exactly that file).
 
 ## What it does
 
@@ -377,7 +386,7 @@ same download/verify/install pipeline at the updater's own GitHub release
 - **The result is worded for the updater.** `ApkInstaller.install(..., selfUpdate=true)` puts an
   extra on the session's result intent; `InstallResultReceiver`'s `self_update` branch then skips the
   Plezy re-check and the "Open Plezy?" prompt, clears the notice state, and toasts
-  `Plezy Updater <version> installed`. The swap can kill the process, so that toast is best-effort.
+  `Updater for Plezy <version> installed`. The swap can kill the process, so that toast is best-effort.
 - **The install is still the user's own.** The entry point is **Settings → About → "Update Plezy
   Updater…"**; the last step is the stock installer's own confirmation. The row releases its busy
   state in `onResume` if the user cancels at the installer. Nothing installs behind the user's back.
@@ -406,7 +415,7 @@ are separate on purpose: the background path only announces, never downloads.
   cancels a showing notice.
 - **Deep-link.** The notice's `PendingIntent` opens `SettingsActivity` with
   `EXTRA_SHOW_SELF_UPDATE=true`; the activity cancels the notice, sets the row's summary to
-  `self_notice_hint` and scrolls/focuses the **Update Plezy Updater…** row. The API 31+ `IMMUTABLE`
+  `self_notice_hint` and scrolls/focuses the **Update this app…** row. The API 31+ `IMMUTABLE`
   flag is set only from `S`, so the API 25 flags stay `0`.
 - **Clear after install.** On a successful self-install, `InstallResultReceiver` calls
   `Prefs.clearSelfNotice()` and cancels both notifications, so the next new tag can be announced.
@@ -458,12 +467,12 @@ Two details were needed to make it behave on a TV remote:
 
 ## About and the version line (A7)
 
-**Settings → About Plezy Updater…** opens `AboutActivity`: the version line, a **Licenses** block
+**Settings → About this app…** opens `AboutActivity`: the version line, a **Licenses** block
 and a **Thanks** note. The version is read back from the `PackageManager`
 (`PackageInfo.versionName` / `versionCode`) rather than hard-coded, so it always matches the APK
 that is actually installed:
 
-> Plezy Updater 0.2.0 (build 2)
+> Updater for Plezy 0.13.0 (build 15)
 
 `AboutActivity.versionLine(Context)` is the single source for that string; Settings shows the same
 line inline at the bottom, so the two cannot disagree. `build.sh` stamps `versionCode`/`versionName`
@@ -544,8 +553,8 @@ rows are action rows, not switches.
 | Uninstall Plezy… | Advanced | — | — | Stock uninstaller, after a confirm (below) |
 | Allow older versions | Developer | `allow_older_versions` | off | Shows **Choose version…** and sets the hidden downgrade flag |
 | Check GitHub quota… | Diagnostics | `quota_*` | Not checked yet | Live `/rate_limit` check, also remotely triggerable (A3) |
-| Update Plezy Updater… | About | — | — | Checks this repo's own releases and installs a newer updater build (manual, rung 2) |
-| About Plezy Updater… | About | — | — | About screen; the version line sits inline below it (A7) |
+| Update this app… | About | — | — | Checks this repo's own releases and installs a newer updater build (manual, rung 2) |
+| About this app… | About | — | — | About screen; the version line sits inline below it (A7) |
 
 Every message goes through `Notifier`, so a switched-off channel stays silent everywhere,
 including the "Test toast" / "Test notification" buttons.
