@@ -324,18 +324,57 @@ class Flows:
         time.sleep(1)
         return was
 
-    def _picker_row(self, version, timeout=45):
+    def _picker_row(self, version, timeout=45, max_swipes=60):
+        """Find ``version``'s row in the picker, scrolling the list down to it.
+
+        The list is newest first and holds pre-releases too, so a run of betas pushes the latest
+        stable release below the fold, and a dump only holds the rows on screen. ``timeout`` covers
+        the download of the list; once rows are there, swipe until the row is found or the list
+        stops moving. A row that is cut off at the list's edge is scrolled fully into view first,
+        because its centre can sit under another view.
+        """
         suffix = self.s.app("picker.installed_suffix")
+
+        def is_row(n):
+            return bool(re.match(r"\d+\.\d+\.\d+", n.text or ""))
+
         deadline = time.time() + timeout
-        while time.time() < deadline:
+        previous = None
+        swipes = 0
+        while True:
             screen = self.d.dump()
-            for n in screen.nodes:
-                if not n.text:
-                    continue
+            rows = [n for n in screen.nodes if is_row(n)]
+            lst = next((n for n in screen.nodes if n.cls.endswith("ListView")), None)
+            if not rows or lst is None:
+                if time.time() >= deadline:
+                    raise HarnessError("the picker never listed any version")
+                time.sleep(1)
+                continue
+            full = max(n.y2 - n.y1 for n in rows)
+            state = [(n.text, n.y1) for n in rows]
+            at_end = state == previous
+            for n in rows:
                 if n.text == version or (n.text.startswith(version + " ") and suffix in n.text):
-                    return screen, n
-            time.sleep(1)
-        raise HarnessError(f"picker never listed version {version}")
+                    if n.y2 - n.y1 >= full * 0.9 or at_end:
+                        return screen, n
+            if at_end or swipes >= max_swipes:
+                raise HarnessError(f"picker never listed version {version} "
+                                   f"(scrolled to {rows[-1].text!r})")
+            previous = state
+            swipes += 1
+            x, lo, hi = self._scroll_region(screen, lst)
+            # Slow and shorter than the list, so it drags instead of flinging past the row.
+            self.d.shell(f"input swipe {x} {hi} {x} {hi - max(40, (hi - lo) * 2 // 3)} 600",
+                         check=False)
+            time.sleep(0.6)
+
+    def _row_notes_icon(self, screen, row):
+        """The notes icon on ``row``'s own line, not just the first one on screen."""
+        desc = self.s.app("picker.notes_button")
+        icons = [n for n in screen.nodes if n.label == desc and row.y1 <= n.cy <= row.y2]
+        if not icons:
+            raise HarnessError(f"no notes icon on the row of {row.label!r}:\n{screen.pretty()}")
+        return icons[0]
 
     # ------------------------------------------------------------------ #
     # language
@@ -945,8 +984,7 @@ class Flows:
         screen, row = self._picker_row(version)
 
         if self.c.get("navigation") == "touch":
-            notes = self._require(screen, "row notes icon",
-                                  desc=self.s.app("picker.notes_button"))
+            notes = self._row_notes_icon(screen, row)
             self._tap(notes, "notes icon")
             self._wait_for(self.s.app("picker.install_button"),
                            what="release-notes overlay", timeout=20)
@@ -1197,7 +1235,7 @@ class Flows:
             self._on_screen(screen, self.s.app("picker.title"), size)
             screen, row = self._picker_row(self.c["versions"]["latest"])
             self._on_screen(screen, row.label, size)
-            notes = self._require(screen, "notes icon", desc=self.s.app("picker.notes_button"))
+            notes = self._row_notes_icon(screen, row)
             self._tap(notes, "notes icon")
             self._wait_for(self.s.app("picker.install_button"),
                            what="release-notes overlay", timeout=20)
