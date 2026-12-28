@@ -17,9 +17,9 @@ and the API 33 `POST_NOTIFICATIONS` request path is verified by hand on both API
 > [TRADEMARKS.md](https://github.com/edde746/plezy/blob/main/TRADEMARKS.md) covers names built on
 > "Plezy" and asks for written permission. The new name still contains "Plezy", so it describes the
 > purpose better but does not replace that permission. Three identifiers stay on purpose: the package ID
-> `dev.rorar.plezyupdater` (a new ID would be a different app), the repository name (installed versions
-> read the release tag from the first `releases/latest` redirect, and a renamed repository redirects
-> without a tag) and the asset name `plezy-updater.apk` (installed versions download exactly that file).
+> `dev.rorar.plezyupdater` (a new ID would be a different app), the repository name (versions up
+> to `0.12.0` read the release tag from the first `releases/latest` redirect, and a renamed repository
+> redirects without a tag first; `0.13.0` follows that redirect) and the asset name `plezy-updater.apk` (installed versions download exactly that file).
 
 ## What it does
 

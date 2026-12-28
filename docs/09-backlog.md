@@ -21,6 +21,12 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
 
 ## Already implemented
 
+- **Self-update survives a repository rename (`0.13.0`, 2026-12-28).** `releases/latest` of a renamed
+  repository redirects to the new address first, without a tag, and versions up to `0.12.0` fail there.
+  `PlezyRepo.latestTagAt` now follows up to five redirects within `https://github.com/`. Verified on the
+  `phone34` emulator with test builds pointed at a renamed repository: the old code returns `error`,
+  the new code finds the release. The repository itself is **not** renamed yet. Rename it only after most
+  users had time to move to `0.13.0`; older versions then need one manual install.
 - **Renamed to "Updater for Plezy" (`0.13.0`, user request, 2026-12-28).** New display name in all four
   languages, a new TV banner, and a clear "community project" statement in the README and on the About
   screen. Package ID, repository name and asset name stay, so self-update keeps working. See the name

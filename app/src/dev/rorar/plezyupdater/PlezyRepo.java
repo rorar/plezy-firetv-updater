@@ -66,6 +66,9 @@ public final class PlezyRepo {
     /** The Android ABIs Plezy publishes a tarball for, best first. */
     private static final String[] ASSET_ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64"};
 
+    /** How many redirects {@link #latestTagAt} follows; a renamed repository needs two. */
+    private static final int MAX_REDIRECTS = 5;
+
     /** A "latest" answer is reused for this long, so a burst of checks costs one request. */
     private static final long LATEST_TTL_MS = 15L * 60L * 1000L;
 
@@ -171,15 +174,32 @@ public final class PlezyRepo {
      * its own richer path because it also wants the release notes.
      */
     public static String latestTagFor(Context c, String ownerRepo) throws Exception {
-        Resp r = request(c, "https://github.com/" + ownerRepo + "/releases/latest", null, false);
-        if (r.code != 301 && r.code != 302) {
-            throw new IllegalStateException(c.getString(R.string.err_repo_http, r.code));
+        return latestTagAt(c, "https://github.com/" + ownerRepo + "/releases/latest");
+    }
+
+    /**
+     * Follows {@code releases/latest} until a redirect names the tag. Normally that is the first
+     * one, but a renamed repository answers with a redirect to its new address first, which carries
+     * no tag. Only {@code https://github.com/} is followed, and only a few hops.
+     */
+    private static String latestTagAt(Context c, String url) throws Exception {
+        int code = 0;
+        for (int hop = 0; hop < MAX_REDIRECTS; hop++) {
+            Resp r = request(c, url, null, false);
+            code = r.code;
+            if ((code != 301 && code != 302 && code != 307 && code != 308) || r.location == null) {
+                break;
+            }
+            String tag = tagFromLocation(r.location);
+            if (tag != null) {
+                return tag;
+            }
+            url = new URL(new URL(url), r.location).toString();
+            if (!url.startsWith("https://github.com/")) {
+                break;
+            }
         }
-        String tag = tagFromLocation(r.location);
-        if (tag == null) {
-            throw new IllegalStateException(c.getString(R.string.err_repo_http, r.code));
-        }
-        return tag;
+        throw new IllegalStateException(c.getString(R.string.err_repo_http, code));
     }
 
     /** Version name of the installed Plezy, or null when it is not installed. */
@@ -264,14 +284,7 @@ public final class PlezyRepo {
     // ---- the unmetered web path ---------------------------------------------
 
     private static Release latestFromWeb(Context c) throws Exception {
-        Resp redirect = request(c, WEB_LATEST, null, false);
-        if (redirect.code != 301 && redirect.code != 302) {
-            throw new IllegalStateException(c.getString(R.string.err_repo_http, redirect.code));
-        }
-        String tag = tagFromLocation(redirect.location);
-        if (tag == null) {
-            throw new IllegalStateException(c.getString(R.string.err_repo_http, redirect.code));
-        }
+        String tag = latestTagAt(c, WEB_LATEST);
         return new Release(tag, assetUrlForTag(tag), atomBodyFor(c, tag), null);
     }
 
