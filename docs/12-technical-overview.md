@@ -164,9 +164,9 @@ and the release notes fly in from the right.
 | **Release notes** | <sub>in the picker's right pane</sub> | <img src="screenshots/phone-notes.png" width="200" alt="Release notes overlay on a phone"> |
 | **Check interval** | <img src="screenshots/tv-interval.png" width="440" alt="Check interval on Android TV"> | <img src="screenshots/phone-interval.png" width="200" alt="Check interval on a phone"> |
 
-The images date from 2026-11-19 (`0.10.x`). Two things changed in `0.12.0` and are not visible here:
-Settings gained the **Updater update notices** switch, and the check-interval screen keeps **Save**
-and **Cancel** fixed at the bottom.
+The Settings and check-interval images and the phone's Main View show `0.12.0` (2026-12-28). The other
+images date from 2026-11-19; those screens did not change since. The version list itself did: it now
+starts with the Plezy `3.0.0` betas, because the picker lists pre-releases too.
 
 These are **generated**, not hand-taken: [`test/screenshots.py`](../test/README.md#readme-screenshots)
 drives the app to each screen, captures it, and checks the capture against the screen's

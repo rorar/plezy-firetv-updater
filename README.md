@@ -125,6 +125,10 @@ yourself, open **Settings → Update Plezy Updater…**.
 
 > **Before you go back to an older version or uninstall Plezy:** both erase Plezy's servers, settings
 > and downloads. Write down what you need to set up Plezy again. The app warns you before it starts.
+>
+> **Choose version…** also lists test versions of Plezy. They have **beta** in their name. Do not install
+> one unless you want to test it: a 3.0 beta changes Plezy's data, and you cannot go back without
+> setting up Plezy again. The normal **Install** button never offers a beta.
 
 ## If something goes wrong
 
