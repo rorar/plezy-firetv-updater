@@ -24,14 +24,14 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
 
 ## Already implemented
 
-- **Check interval: hours capped at 24 (unreleased `0.12.0`, 2026-11-19).** A check every 25–30
+- **Check interval: hours capped at 24 (`0.12.0`, 2026-11-19).** A check every 25–30
   hours is just "1 day" with a worse label, so the picker now rebuilds its value list on a unit
   change: `1–24` for hours, `1–30` for days/weeks/months (`Prefs.maxValueForUnit`). Hours therefore
   show four clean rows of six on touch, and the TV value list ends at row **24**; `Prefs` also
   clamps on read and write, so a legacy stored "30 hours" runs as 24 until saved. The `interval`
   flow asserts both layouts. See [08 § Check interval](08-app-implementation.md#check-interval).
 
-- **Check interval: fixed Save / Cancel footer (unreleased `0.12.0`, 2026-11-19).** Switching the unit
+- **Check interval: fixed Save / Cancel footer (`0.12.0`, 2026-11-19).** Switching the unit
   rebuilt the value list (hours four rows, days five), which shifted the buttons down the screen on
   the touch layout. Save and Cancel are now pinned in a fixed bar: the touch picker overlays the
   footer on a full-screen `ScrollView` (bottom padding keeps the last row reachable), and the TV
@@ -40,7 +40,7 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   verifies the overlay keeps the chips reachable on a 640×320 screen. See
   [08 § Check interval](08-app-implementation.md#check-interval).
 
-- **Delete updater APK after a self-install (unreleased `0.12.0`, 2026-11-19; reworked 2026-12-01).**
+- **Delete updater APK after a self-install (`0.12.0`, 2026-11-19; reworked 2026-12-01).**
   The first `0.12.0` draft added **Settings → About → Delete updater APK after installing**
   (`Prefs.KEY_DELETE_SELF_APK`, default on), which ran `SelfUpdate.cleanup` only after a successful
   self-install. The review found two faults: a failed or cancelled self-install left the APK in the
@@ -175,7 +175,7 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   [11 § 1](11-roadmap.md#1-self-update-of-the-updater) and
   [08](08-app-implementation.md#self-update-the-updater).
 
-- **Background self-update notice (rung 2, unreleased `0.12.0`, 2026-11-19).** The periodic job now also checks
+- **Background self-update notice (rung 2, `0.12.0`, 2026-11-19).** The periodic job now also checks
   the updater's own `releases/latest` (unmetered, no API quota) and, when a newer tag appears,
   posts a **separate** notice — id `1002`, channel `self_updates` on API 26+ — that deep-links to
   the **Update Plezy Updater…** row. It is deduped per tag, gated by both the master *Notifications*
@@ -184,7 +184,7 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   and a DUMP-guarded `SELF_CHECK` receiver lets the `self-notify` flow exercise the loop with
   synthetic tags (no release required). Verified on the API 25 stick and the real `phone35` (9/9
   flows). Still needs a real published release for the end-to-end "announce → install" proof. See
-  [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).
+  [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-released-in-0120).
 
 - **"Open Plezy?" prompt after every install (A1).** A successful install is followed by an offer to
   start Plezy, with the focus on **Not now** so a stray OK cannot launch it; the launch intent is
@@ -354,8 +354,8 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   a short **landscape** screen — closed on 2026-11-19 with `0.10.1` and a new `landscape` flow that
   verifies `phone35` and `phone34`. The `targetSdk` 35 step (item 5) closed on 2026-11-19 with
   `0.11.0`; what remains is the README rewrite.
-- **Background self-update notice (rung 2)** implemented on 2026-11-19 but **not yet released** (the
-  built APK is code 14 / `0.12.0`, still unpublished). The periodic job now checks the updater's own
+- **Background self-update notice (rung 2)** implemented on 2026-11-19 and released in `0.12.0`
+  (code 14, 2026-12-28). The periodic job now checks the updater's own
   `releases/latest` and posts a separate, per-tag-deduped notice that deep-links to the self-update
   row; a new *Updater update notices* switch gates it, and the diagnostics report gained
   `self_latest`/`self_notified`. A DUMP-guarded `SELF_CHECK` seam lets the new `self-notify` flow
@@ -364,4 +364,4 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   `interval`, `self-notify` and `landscape` on the real `phone35` (2026-12-28). The same release adds the fixed interval
   Save/Cancel footer. The end-to-end "announce → install" proof still needs
   a published release newer than the running build. See
-  [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).
+  [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-released-in-0120).

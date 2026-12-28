@@ -60,7 +60,7 @@ landed in `SettingsActivity`, cancelled the notice and wrote the `self.notice_hi
 asserts that both report `-` again. So a run leaves no notice for a release that does not exist. The
 clear also forgets a real tag; the next background check then announces a real newer build once more.
 See
-[11 § Rung 2](../docs/11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).
+[11 § Rung 2](../docs/11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-released-in-0120).
 
 Because API 35 runs edge-to-edge, a node can be *visible* in a dump yet have its centre under the
 gesture-nav bar, where `input tap` goes to the bar instead of the app. The shared `_safe_rect()` reads

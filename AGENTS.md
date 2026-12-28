@@ -94,7 +94,7 @@ adb install -r build/plezy-updater.apk
   unchanged and `lastUpdateTime` moved. The swap kills the app, so the launcher may come up — just
   `am start` it again. To test end to end you need a **published release newer than the running
   build**; the check is `releases/latest` vs the installed `versionName`.
-- **A newer updater is also announced in the background (rung 2, unreleased).** The periodic job
+- **A newer updater is also announced in the background (rung 2, `0.12.0`).** The periodic job
   (`CheckJobService`) calls `SelfUpdate.checkAndNotify()` after the Plezy check. When a newer tag
   exists it posts a **separate** notice — id `1002`, channel `self_updates` on API 26+ (legacy
   builder on API 25) — deduped per tag and gated by both the master *Notifications* switch and the

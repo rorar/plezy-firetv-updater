@@ -103,7 +103,7 @@ every 12 hours just to say that something is available.
   without also losing Plezy's. Its content intent opens `SettingsActivity` with
   `EXTRA_SHOW_SELF_UPDATE` (the **Update Plezy Updater…** row), not the Main View. The background
   path only announces; it never downloads. See
-  [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).
+  [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-released-in-0120).
 - **`POST_NOTIFICATIONS` is a runtime permission from API 33.** Since `0.7.0` (`targetSdk` 33) the
   app requests it — once automatically on the first `MainActivity` resume while the *Notifications*
   switch is on, and again from that switch on toggle-on — and warns in Settings when Android is still

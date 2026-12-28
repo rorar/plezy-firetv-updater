@@ -7,7 +7,7 @@ lane, a real-phone lane and `targetSdk` 26 → 31 in `0.6.0`; `targetSdk` 31 →
 `ACCESS_NETWORK_STATE` job permission in `0.8.0`; the touch layout — single-pane Choose-Version with
 a right-side changelog fly-in — in `0.9.0`, and the touch check-interval picker with a screen audit
 in `0.9.1`, the landscape clipping fix in `0.10.1`, and `targetSdk` 34 → 35 with edge-to-edge insets
-in `0.11.0`; the background self-update notice loop — rung 2 — is implemented in unreleased `0.12.0`
+in `0.11.0`; the background self-update notice loop — rung 2 — landed in `0.12.0`
 as of 2026-11-19). Each item says what it
 is, what it would take, what can go wrong, and **how it would be verified on the stick** — including
 the honest cases where this hardware cannot verify it (the emulator lane now covers some of those).
@@ -43,7 +43,7 @@ The row **Settings → About → Update Plezy Updater…** is still the place th
 the last step is always the system installer's own confirmation. Since rung 2 (below) the updater
 also *announces* a newer build in the background; it never downloads or installs on its own.
 
-### Rung 2 — the background notice loop (2026-11-19, unreleased)
+### Rung 2 — the background notice loop (2026-11-19, released in `0.12.0`)
 
 The manual row was the whole of rung 1. Rung 2 closes the loop the user actually feels: the updater
 should tell them a newer *updater* exists, once, and take them straight to the row that installs it.
@@ -79,7 +79,7 @@ should tell them a newer *updater* exists, once, and take them straight to the r
   without publishing a release. The `self-notify` flow uses two fake tags (`v0.99.0-test`,
   `v0.98.0-test`) and is part of `run.py all`.
 
-**Verified** (2026-11-19, unreleased build code 14 / `0.12.0`): the `self-notify` flow passes on the
+**Verified** (2026-11-19, build code 14 / `0.12.0`): the `self-notify` flow passes on the
 API 25 stick (legacy notification, no channel; TV lane skips the shade tap) and on the `phone34`
 emulator (API 34, touch) where the notice was tapped through the real shade to `SettingsActivity`,
 which cleared it and showed the self-update hint. On the real `phone35` (API 35) `interval`,

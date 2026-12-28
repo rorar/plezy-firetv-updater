@@ -385,10 +385,10 @@ same download/verify/install pipeline at the updater's own GitHub release
   branch of `InstallResultReceiver` calls `SelfUpdate.cleanup(c)` for success, failure and a cancel
   at the installer. The APK stays in place until that result arrives on purpose, so the installer
   session's own copy never races a delete. Nothing reuses a kept copy: the next self-update deletes
-  any old file and downloads a fresh one. So the unreleased `0.12.0` draft's *Delete updater APK
+  any old file and downloads a fresh one. So the `0.12.0` draft's *Delete updater APK
   after installing* switch was removed before the release.
 
-### The background notice (rung 2, unreleased)
+### The background notice (rung 2, `0.12.0`)
 
 The manual row is how an update is *installed*; rung 2 adds how the user *hears about it*. The two
 are separate on purpose: the background path only announces, never downloads.
