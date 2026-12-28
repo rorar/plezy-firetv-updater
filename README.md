@@ -161,6 +161,12 @@ Stick. Start with the [technical overview](docs/12-technical-overview.md). It co
 app, the full list of features, all screenshots and an index of the documents. The automated tests are
 described in [test/README.md](test/README.md).
 
+## License
+
+Plezy Updater is free to use, change and share under the [MIT License](LICENSE). The language flags in
+the app come from [flag-icons](https://github.com/lipis/flag-icons), which is also under the MIT
+License. Plezy itself is a separate project with its own license.
+
 ## Not affiliated
 
 Not affiliated with edde746/Plezy, ImranR98/Obtainium or derFrisson/plezy-apks.
