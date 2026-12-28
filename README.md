@@ -14,10 +14,10 @@ Plezy from an app store, nothing on your TV keeps it up to date. Updater for Ple
 > is not part of Plezy. If you have a problem with this app, please
 > [report it here](https://github.com/rorar/plezy-firetv-updater/issues) and not to the Plezy project.
 
-**[Download Updater for Plezy](https://github.com/rorar/plezy-firetv-updater/releases/latest/download/plezy-updater.apk)**
-· [Install it on a TV](#install-it-on-a-tv)
-· [Install it on a phone](#install-it-on-a-phone)
-· [Help](#if-something-goes-wrong)
+⬇️ **[Download Updater for Plezy](https://github.com/rorar/plezy-firetv-updater/releases/latest/download/plezy-updater.apk)**
+· 📺 [Install it on a TV](#install-it-on-a-tv)
+· 📱 [Install it on a phone](#install-it-on-a-phone)
+· 🛟 [Help](#if-something-goes-wrong)
 
 ## What it does
 
