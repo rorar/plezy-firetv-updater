@@ -33,6 +33,7 @@ class Flows:
         self.s = strings
         self.c = config
         self.log = log
+        self._density = None  # read once, see _dp
 
     # ------------------------------------------------------------------ #
     # small helpers
@@ -1050,14 +1051,29 @@ class Flows:
         # Start inside the touchable rectangle, or a swipe beginning in the bottom pixels goes Home
         # instead of scrolling — the same trap _safe_rect guards against for taps.
         safe_left, safe_top, safe_right, safe_bottom = self._safe_rect(screen)
-        lo = max(scroll.y1 + 12, safe_top + 12)
+        # The status bar is SystemUI's, so it is not in the app's dump and safe_top stays 0. A
+        # downward swipe that starts on it pulls the notification shade over the app (seen on
+        # phone35 in landscape, where the page scrolls from y=0). The bar is 28 dp there.
+        lo = max(scroll.y1 + 12, safe_top + 12, self._dp(36))
         hi = min(scroll.y2 - 12, safe_bottom - 12)
         labels = {self.s.app("interval.save"), self.s.app("interval.cancel"),
                   self.s.app("action.back")}
+        # The interval footer starts 8 dp above Save and consumes touches in that gap, so a fixed
+        # 12 px margin starts the swipe on the footer on a dense screen (14 px at 280 dpi).
+        gap = self._dp(8) + 8
         for n in screen.nodes:
             if n.label in labels and n.y1 > scroll.y1:
-                hi = min(hi, n.y1 - 12)
+                hi = min(hi, n.y1 - gap)
         return x, lo, hi
+
+    def _dp(self, dp):
+        """``dp`` in pixels on this device (an override density wins, as it does in the app)."""
+        if self._density is None:
+            found = re.findall(r"density: (\d+)", self.d.shell("wm density", check=False))
+            if not found:
+                raise HarnessError("cannot read the display density")
+            self._density = int(found[-1])
+        return -(-dp * self._density // 160)
 
     def _swipe_to(self, label, size, tries=16):
         """Scroll a page by finger swipes until ``label`` appears; return ``(screen, node)``.
