@@ -82,11 +82,10 @@ should tell them a newer *updater* exists, once, and take them straight to the r
 **Verified** (2026-11-19, unreleased build code 14 / `0.12.0`): the `self-notify` flow passes on the
 API 25 stick (legacy notification, no channel; TV lane skips the shade tap) and on the `phone34`
 emulator (API 34, touch) where the notice was tapped through the real shade to `SettingsActivity`,
-which cleared it and showed the self-update hint. On the real `phone35` (API 35) the same shade
-tap-through passed on the earlier code-13 build; the final build could not be re-verified there
-because the handset's screen kept falling back to *Dozing* with the notification shade stuck open.
-The full 9/9 `run.py all` suite passes on both the stick and `phone34` with the **final** code-14
-build — including the fixed interval footer and the new self-APK cleanup setting. The real end-to-end
+which cleared it and showed the self-update hint. On the real `phone35` (API 35) `interval`,
+`self-notify` (with the shade tap-through) and `landscape` pass on the reviewed code-14 build
+(2026-12-28). The full 9/9 `run.py all` suite passes on the stick with that build (2026-12-01); on
+`phone34` it passed on the 2026-11-19 build. The real end-to-end
 "publish a newer build and install it from the notice" path still needs a release newer than the
 running build, so it remains the next release's on-device proof.
 

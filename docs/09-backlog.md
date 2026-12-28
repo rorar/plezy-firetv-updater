@@ -360,9 +360,8 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   row; a new *Updater update notices* switch gates it, and the diagnostics report gained
   `self_latest`/`self_notified`. A DUMP-guarded `SELF_CHECK` seam lets the new `self-notify` flow
   prove the loop with synthetic tags. The **final** code-14 build passes 9/9 on the API 25 stick and
-  on the `phone34` emulator (including a real shade tap-through); the real `phone35` passed on the
-  earlier code-13 build but its screen was stuck *Dozing* with the shade open for the final build, so
-  that lane was not re-run. The same final build adds the fixed interval Save/Cancel footer and the
-  *Delete updater APK after installing* setting. The end-to-end "announce → install" proof still needs
+  on the `phone34` emulator (including a real shade tap-through); the reviewed build passes
+  `interval`, `self-notify` and `landscape` on the real `phone35` (2026-12-28). The same release adds the fixed interval
+  Save/Cancel footer. The end-to-end "announce → install" proof still needs
   a published release newer than the running build. See
   [11 § Rung 2](11-roadmap.md#rung-2--the-background-notice-loop-2026-11-19-unreleased).

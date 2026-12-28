@@ -300,5 +300,8 @@ Its stock installer is the AOSP one on Android 15, in German: **`Installieren`**
 points at with `system_strings`. Wireless-debugging adbd **changes its port** whenever it restarts
 (`adb root` / `unroot`, reboot); re-discover it with `adb mdns services` (`_adb-tls-connect._tcp`),
 or just run `test/adb-keepalive.sh --daemon`, which watches the device and reconnects by itself
-(`--once` prints the working address; the address stays in the gitignored `local.env`). A lost
+(`--once` prints the working address; the address stays in the gitignored `local.env`). Lay the phone
+upright or lock it to portrait before a run: with auto-rotate on, a phone lying sideways starts the
+app in landscape, *Settings* is then below the fold and the run fails with "could not tell the app's
+language". A lost
 *pairing* is different — pair once with `adb pair <ip>:<pair-port> <code>` from the on-screen code.
