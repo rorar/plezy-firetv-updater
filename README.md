@@ -67,8 +67,10 @@ TV with Fire TV built in, **My Fire TV** is called **Device & Software**. Androi
    **Allow**. Then enter this address:
 
    ```
-   https://github.com/rorar/plezy-firetv-updater/releases/latest/download/plezy-updater.apk
+   t1p.de/plezyupdater
    ```
+
+   This short address leads to the newest Plezy Updater file on GitHub.
 
 5. **Install it.** When the download is done, your TV asks if you want to install the app. Choose
    **Install**. On Fire OS 7 or newer, open **Settings → My Fire TV → Developer Options → Install
