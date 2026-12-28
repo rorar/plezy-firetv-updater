@@ -394,7 +394,7 @@ export flag is exercised by every flow (both activities register a receiver on s
     the interval picker (number grid, Save/Cancel) and the language picker (last row, Back). Both now
     use one outer `ScrollView`, and a new `landscape` flow verifies them on `phone35` and `phone34`
     ([Finding 9](08-app-implementation.md#finding-9--short-landscape-screens-clipped-two-touch-pickers)).
-    Next is the README's non-technical rewrite.
+    The README's non-technical rewrite followed on 2026-12-28.
 11. ~~**`targetSdk` bump, step 35**~~ — **done** 2026-11-19, `0.11.0`: deliberately after the touch UI
     and the footer work, because API 35 enforces edge-to-edge (window insets; `setStatusBarColor`
     deprecated) and the changelog fly-in's insets depend on the touch layouts existing first. One

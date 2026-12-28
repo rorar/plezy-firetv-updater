@@ -7,23 +7,26 @@ parking lot. Status is checked against the code in `app/`.
 
 The forward-looking items now live in the [roadmap](11-roadmap.md), so this stays a short pointer:
 
-- **README: rewrite for non-technical users (user request, 2026-11-18).** A second README pass aimed
-  at the highest user experience for someone who just wants the app on their TV/phone: lead with
-  *what it does* and *how to install*, keep the engineering depth in `docs/`. Do it in a separate
-  session (`claude` from inside the repo) so it is not entangled with the release work.
 - **`targetSdk` bump, further steps** — 25 → 26 landed in `0.5.0`, 26 → 31 in `0.6.0`, 31 → 33 in
   `0.7.0`, 33 → 34 in `0.8.0`, 34 → 35 in `0.11.0`; 35 → … remains, one step per release
   ([roadmap item 5](11-roadmap.md#5-targetsdk-bump-matrix)).
 
 The former requests here — **make the touch Choose-Version phone-ready** and **device-aware wording
 beyond the input hint** (`0.9.0`), the **touch check-interval picker** (`0.9.1`), the **Main View
-footer polish** and the **touch picker's Notes → icon** (`0.10.0`), the **README screenshots**, and the
-**landscape touch-layout fix** (`0.10.1`) — have landed; see [Already implemented](#already-implemented).
+footer polish** and the **touch picker's Notes → icon** (`0.10.0`), the **README screenshots**, the
+**landscape touch-layout fix** (`0.10.1`) and the **README rewrite for non-technical users** — have
+landed; see [Already implemented](#already-implemented).
 
 Nothing here is a commitment; the roadmap explains the order and the reasoning.
 
 ## Already implemented
 
+- **README rewrite for non-technical users (user request, 2026-11-18).** Done 2026-12-28: the README
+  is now a user guide. It leads with what the app does, which devices it works on and how to install
+  it on a TV or a phone. The technical content moved to
+  [12-technical-overview](12-technical-overview.md), with its version numbers brought up to `0.12.0`.
+  The TV steps for the Downloader app come from the AFTVnews guides and were **not** run on a device
+  for this rewrite.
 - **Check interval: hours capped at 24 (`0.12.0`, 2026-11-19).** A check every 25–30
   hours is just "1 day" with a worse label, so the picker now rebuilds its value list on a unit
   change: `1–24` for hours, `1–30` for days/weeks/months (`Prefs.maxValueForUnit`). Hours therefore
@@ -353,7 +356,7 @@ Nothing here is a commitment; the roadmap explains the order and the reasoning.
   followed on 2026-11-19 (updater `0.10.0`). The last layout gap — two touch pickers that clipped on
   a short **landscape** screen — closed on 2026-11-19 with `0.10.1` and a new `landscape` flow that
   verifies `phone35` and `phone34`. The `targetSdk` 35 step (item 5) closed on 2026-11-19 with
-  `0.11.0`; what remains is the README rewrite.
+  `0.11.0`; the README rewrite followed on 2026-12-28.
 - **Background self-update notice (rung 2)** implemented on 2026-11-19 and released in `0.12.0`
   (code 14, 2026-12-28). The periodic job now checks the updater's own
   `releases/latest` and posts a separate, per-tag-deduped notice that deep-links to the self-update
